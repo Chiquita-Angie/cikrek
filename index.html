@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cikrek</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>cikrek</h1>
+    <nav>
+      <button class="aktif" data-tab="booth">Photobooth</button>
+      <button data-tab="filter">Bingkai</button>
+      <button data-tab="game">Lari</button>
+    </nav>
+  </header>
+
+  <div class="panggung">
+    <canvas id="layar" width="1280" height="720"></canvas>
+    <div id="hitung"></div>
+    <div id="kilat"></div>
+    <div id="info">Memuat…</div>
+  </div>
+
+  <div class="kendali" data-untuk="booth filter">
+    <div id="aksesori" data-untuk="booth"></div>
+    <div class="aksi">
+      <label><input type="checkbox" id="strip"> Strip 4 foto</label>
+      <button id="jepret" disabled>Jepret</button>
+    </div>
+  </div>
+
+  <section id="galeri" hidden>
+    <p>Klik foto untuk menyimpan. Yang belum disimpan hilang kalau halaman dimuat ulang.</p>
+    <div id="hasil"></div>
+  </section>
+
+  <dl data-untuk="booth">
+    <dt>Jepret</dt><dd>Tombol, spasi, atau tahan dua jari (peace)</dd>
+    <dt>Ramean</dt><dd>Sampai tiga muka sekaligus</dd>
+  </dl>
+  <dl data-untuk="filter" hidden>
+    <dt>Buat kotak</dt><dd>Bentangkan jempol dan telunjuk, satu atau dua tangan</dd>
+    <dt>Kunci</dt><dd>Diam 1,5 detik atau tombol K, lalu turunkan tangan</dd>
+    <dt>Ganti filter</dt><dd>Tahan dua jari, spasi, klik petak, atau tunjuk petak</dd>
+    <dt>Hapus</dt><dd>Tahan telapak terbuka atau Backspace</dd>
+    <dt>Jepret</dt><dd>Tombol atau Enter</dd>
+  </dl>
+  <dl data-untuk="game" hidden>
+    <dt>Lompat</dt><dd>Angkat hidung, cubit, spasi, atau klik</dd>
+    <dt>Level</dt><dd>Naik tiap 10 detik</dd>
+  </dl>
+</main>
+<video id="video" autoplay playsinline muted hidden></video>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
