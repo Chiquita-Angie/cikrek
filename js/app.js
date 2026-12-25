@@ -1,7 +1,8 @@
 // Kamera, model deteksi tangan, dan ganti tab
 import { layar, ctx, info, bersih, bctx, app } from "./kanvas.js";
 import { prosesBingkai } from "./bingkai.js";
-import { prosesGame } from "./game.js";
+import { bacaGame, gambarGame } from "./game.js";
+import { siapkanPelari } from "./pelari.js";
 import { prosesBooth, pakaiAksesori } from "./booth.js";
 import { siapkan3D, panaskan3D } from "./muka3d.js";
 import { jepret } from "./jepret.js";
@@ -140,27 +141,25 @@ async function mulai() {
     if (video.currentTime === terakhir || !video.videoWidth) return;
     terakhir = video.currentTime;
     // ukuran bisa berubah kalau HP diputar
-    if (layar.width !== video.videoWidth || layar.height !== video.videoHeight || bersih.width !== video.videoWidth) {
-      layar.width = bersih.width = video.videoWidth;
-      layar.height = bersih.height = video.videoHeight;
-    }
+    if (bersih.width !== video.videoWidth || bersih.height !== video.videoHeight) { bersih.width = video.videoWidth; bersih.height = video.videoHeight; }
+    if (app.tab !== "game" && (layar.width !== bersih.width || layar.height !== bersih.height)) { layar.width = bersih.width; layar.height = bersih.height; }
     const now = performance.now();
     // frame disalin sebelum dideteksi, supaya gambar dan posisi aksesori berasal dari saat yang sama
     bctx.save();
     bctx.scale(-1, 1);
-    bctx.drawImage(video, -layar.width, 0, layar.width, layar.height);
+    bctx.drawImage(video, -bersih.width, 0, bersih.width, bersih.height);
     bctx.restore();
     // deteksi wajah dan tangan digilir, tidak di frame yang sama, supaya video tetap mulus
     ke++;
-    const butuhTangan = app.tab === "filter" || (app.tab === "game" ? ke % 2 === 1 : ke % 4 === 1);
+    const butuhTangan = app.tab === "filter" || ke % (app.tab === "game" ? 3 : 4) === 1;
     if (!tangan || butuhTangan) tangan = pengenal.recognizeForVideo(video, now);
     // selama memakai aksesori, muka dibaca tiap frame supaya aksesorinya tidak tertinggal
-    if (app.tab !== "filter" && (ke % 2 === 0 || (app.tab === "booth" && pakaiAksesori()))) wajah = titikMuka.detectForVideo(video, now).faceLandmarks;
+    if (app.tab !== "filter" && (ke % 2 === 0 || app.tab === "game" || pakaiAksesori())) wajah = titikMuka.detectForVideo(video, now).faceLandmarks;
 
+    if (app.tab === "game") return bacaGame(tangan, wajah[0], now); // gambarnya diurus gambarGame
     frameBaru();
     ctx.drawImage(bersih, 0, 0);
-    if (app.tab === "game") prosesGame(tangan, wajah[0], now);
-    else if (app.tab === "filter") prosesBingkai(tangan, now);
+    if (app.tab === "filter") prosesBingkai(tangan, now);
     else {
       reaksiBelakang(now, butuhOrang() ? potongOrang(video, now) : null);
       prosesBooth(wajah, now);
@@ -174,7 +173,7 @@ async function mulai() {
     }
   }
   function putar() {
-    try { satuFrame(); errorBeruntun = 0; }
+    try { satuFrame(); if (app.tab === "game") gambarGame(performance.now()); errorBeruntun = 0; }
     catch (e) {
       // satu frame gagal tidak boleh menghentikan semuanya
       console.error(e);
@@ -184,6 +183,8 @@ async function mulai() {
   }
   putar();
 }
+
+siapkanPelari().catch(e => console.warn("Gambar pelari gagal dimuat", e));
 
 // simpan pustaka dan model di perangkat supaya kunjungan berikutnya cepat
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

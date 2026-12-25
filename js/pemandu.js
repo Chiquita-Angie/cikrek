@@ -9,13 +9,14 @@ const menunggu = document.getElementById("menunggu");
 const PETUNJUK = {
   booth: ["Pilih aksesori, lalu tekan Jepret.", "Tahan telapak terbuka buat foto tanpa nyentuh layar.", "Acungin jempol atau bikin hati dua tangan, lihat efeknya.", "Ramean juga bisa, sampai tiga muka."],
   filter: ["Bentangkan jempol dan telunjuk buat bikin kotak.", "Diam sebentar, nanti kotaknya kekunci.", "Klik salah satu petak buat pilih filternya.", "Telapak terbuka buat hapus kotak terakhir."],
-  game: ["Angkat hidung dikit buat lompat.", "Turunin lagi kepalamu sebelum lompat berikutnya.", "Capek dongak? Cubit atau spasi juga bisa."]
+  game: ["Dongak buat lompat, nunduk buat lewat bawah lampion.", "Buka mulut, cikinya kesedot sendiri!", "Kumpulin 25 ciki buat Mode Kriuk.", "Capek? Pakai panah atas dan bawah juga bisa."]
 };
 
 let urutan = 0, ganti = 0, tabLama = "", senangSampai = 0;
 
 export const senang = () => { senangSampai = performance.now() + 2500; sorak(2.5); pikirkan(); };
 // celetukan Chubby saat disentuh, mengalahkan petunjuk sebentar
+export const rayakan = teks => { sorak(3); dispatchEvent(new CustomEvent("chubby-bilang", { detail: teks })); };
 let celetuk = "", celetukSampai = 0;
 addEventListener("chubby-bilang", e => { celetuk = e.detail; celetukSampai = performance.now() + 2200; pikirkan(); });
 

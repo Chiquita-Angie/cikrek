@@ -51,7 +51,7 @@ function susunStrip(foto) {
   return c;
 }
 
-function tampilkan(c) {
+export function tampilkan(c) {
   const url = c.toDataURL("image/png");
   const link = document.createElement("a");
   link.href = url;

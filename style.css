@@ -57,6 +57,11 @@ nav:has(button:nth-child(3).aktif)::before { transform: translateX(200%); }
 canvas#layar { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
 #video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: 0; bottom: 0; }
 #info { display: none; }
+#suara { position: absolute; right: 14px; bottom: 12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: var(--kain); color: var(--rambut); }
+.panggung:has(#suara:not([hidden])) #layar { touch-action: none; } /* usap ke bawah = merunduk */
+#suara[hidden] { display: none; }
+#suara svg { width: 24px; }
+#suara[aria-pressed="true"] .silang, #suara[aria-pressed="false"] .gelombang { display: none; }
 #hitung { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: 800 clamp(8rem, 24vw, 17rem)/1 var(--huruf); letter-spacing: -.05em; color: #fff; text-shadow: 0 6px 0 var(--rok); }
 #kilat { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 #kilat.nyala { animation: kilat .4s ease-out; }
