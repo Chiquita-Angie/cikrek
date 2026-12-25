@@ -402,6 +402,7 @@ export const REAKSI = [
 export function picu(nama, asal = { x: 0.5, y: 0.6 }) {
   if (aktif.some(a => a.nama === nama)) return;
   aktif.push({ nama, asal, mulai: performance.now() });
+  globalThis.dispatchEvent?.(new CustomEvent("reaksi", { detail: nama }));
 }
 
 export const butuhOrang = () => aktif.some(a => EFEK[a.nama].belakang);

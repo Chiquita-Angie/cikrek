@@ -15,7 +15,9 @@ const PETUNJUK = {
 let urutan = 0, ganti = 0, tabLama = "", senangSampai = 0;
 
 export const senang = () => { senangSampai = performance.now() + 2500; sorak(2.5); };
-chubby.addEventListener("click", () => { urutan++; ganti = performance.now() + 5000; chubby.blur(); });
+// celetukan Chubby saat disentuh, mengalahkan petunjuk sebentar
+let celetuk = "", celetukSampai = 0;
+addEventListener("chubby-bilang", e => { celetuk = e.detail; celetukSampai = performance.now() + 2200; pikirkan(); });
 
 function pikirkan() {
   const now = performance.now();
@@ -29,7 +31,15 @@ function pikirkan() {
   else if (app.motret) teks = "Siap-siap… senyum!";
   else if (now < senangSampai) teks = "Cakep! Klik fotonya di bawah buat simpan.";
 
-  if (ucapan.textContent !== teks) { ucapan.textContent = teks; sapa(); }
+  const nyeletuk = now < celetukSampai;
+  if (nyeletuk) teks = celetuk;
+  if (ucapan.textContent !== teks) {
+    ucapan.textContent = teks;
+    ucapan.classList.remove("muncul");
+    void ucapan.offsetWidth; // ulang animasi
+    ucapan.classList.add("muncul");
+    if (!nyeletuk) sapa();
+  }
 }
 
 fetch("assets/chubby.svg")
