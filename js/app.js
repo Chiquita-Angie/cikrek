@@ -1,10 +1,11 @@
 // Kamera, model deteksi tangan, dan ganti tab
-import { GestureRecognizer, FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 import { layar, ctx, info, bersih, bctx, app } from "./kanvas.js";
 import { prosesBingkai } from "./bingkai.js";
 import { prosesGame } from "./game.js";
 import { prosesBooth } from "./booth.js";
 import { jepret } from "./jepret.js";
+import "./pemandu.js";
+import { REAKSI, picu, cekReaksi, gambarReaksi } from "./reaksi.js";
 
 const PAKET = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
@@ -13,6 +14,7 @@ const video = document.getElementById("video");
 
 for (const tombol of document.querySelectorAll("[data-tab]")) {
   tombol.addEventListener("click", () => {
+    if (app.motret) return; // jangan ganti mode saat hitung mundur
     app.tab = tombol.dataset.tab;
     tombol.blur(); // biar spasi gak mencet tombol ini lagi
     info.textContent = "";
@@ -22,64 +24,149 @@ for (const tombol of document.querySelectorAll("[data-tab]")) {
   });
 }
 
-let peaceSejak = 0, peaceDipakai = false;
+let telapakSejak = 0, telapakDipakai = false;
 
-// di photobooth, tahan dua jari buat motret tanpa nyentuh laptop
-function cekPeace(hasil, now) {
-  const peace = hasil.gestures.some(g => g[0].categoryName === "Victory" && g[0].score > 0.6);
-  if (!peace) { peaceSejak = 0; peaceDipakai = false; return; }
-  peaceSejak ||= now;
-  if (!peaceDipakai && now - peaceSejak > 700) { jepret(); peaceDipakai = true; }
+// di mode foto, tahan telapak terbuka buat motret tanpa nyentuh laptop
+function cekTelapak(hasil, now) {
+  const telapak = hasil.gestures.some(g => g[0].categoryName === "Open_Palm" && g[0].score > 0.6);
+  if (!telapak) { telapakSejak = 0; telapakDipakai = false; return; }
+  telapakSejak ||= now;
+  if (!telapakDipakai && now - telapakSejak > 1000) { jepret(); telapakDipakai = true; }
+}
+
+const barisReaksi = document.getElementById("reaksi");
+for (const r of REAKSI) {
+  const tombol = document.createElement("button");
+  tombol.title = r.nama;
+  tombol.setAttribute("aria-label", "Efek " + r.nama);
+  const ikon = document.createElement("canvas");
+  ikon.width = ikon.height = 48;
+  const c = ikon.getContext("2d");
+  c.translate(24, 24);
+  c.fillStyle = "#231A33";
+  r.ikon(c, 18);
+  tombol.append(ikon);
+  tombol.addEventListener("click", () => { tombol.blur(); picu(r.id); });
+  barisReaksi.append(tombol);
+}
+
+const menunggu = document.getElementById("menunggu");
+const judul = menunggu.querySelector("strong");
+const catatan = menunggu.querySelector(".catatan");
+const ulang = document.getElementById("ulang");
+ulang.addEventListener("click", () => location.reload());
+
+function gagal(pesan) {
+  menunggu.hidden = false;
+  judul.textContent = "Kamera belum bisa nyala";
+  catatan.textContent = pesan;
+  ulang.hidden = false;
+  document.getElementById("jepret").disabled = true;
+}
+
+function pesanError(e) {
+  if (e.name === "NotAllowedError") return "Akses kamera ditolak. Izinkan kamera di pengaturan browser, lalu coba lagi.";
+  if (e.name === "NotFoundError") return "Kamera tidak ditemukan di perangkat ini.";
+  if (e.name === "NotReadableError") return "Kamera sedang dipakai aplikasi lain. Tutup dulu aplikasinya, lalu coba lagi.";
+  if (e.name === "BrowserLama") return "Browser ini tidak bisa memakai kamera. Buka lewat Chrome atau Safari, bukan dari dalam aplikasi chat atau media sosial.";
+  return "Gagal memuat. Cek koneksi internet, lalu coba lagi.";
+}
+
+// unduh model sambil melaporkan jumlah byte yang sudah masuk
+async function unduh(url, lapor) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Unduhan gagal: " + r.status);
+  if (!r.body) return new Uint8Array(await r.arrayBuffer());
+  const potongan = [], pembaca = r.body.getReader();
+  let jumlah = 0;
+  for (;;) {
+    const { done, value } = await pembaca.read();
+    if (done) break;
+    potongan.push(value);
+    jumlah += value.length;
+    lapor(jumlah);
+  }
+  return new Uint8Array(await new Blob(potongan).arrayBuffer());
+}
+
+// coba pakai GPU dulu, kalau perangkatnya tidak sanggup pindah ke CPU
+async function buatModel(Kelas, vision, data, opsi) {
+  const buat = delegate => Kelas.createFromOptions(vision, { ...opsi, baseOptions: { modelAssetBuffer: data.slice(), delegate }, runningMode: "VIDEO" });
+  try { return await buat("GPU"); } catch (e) { console.warn("GPU gagal, pakai CPU", e); return buat("CPU"); }
+}
+
+async function nyalakanKamera() {
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { name: "BrowserLama" });
+  video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" } });
+  video.srcObject.getVideoTracks()[0].addEventListener("ended", () => gagal("Kamera terputus. Sambungkan lagi, lalu coba lagi."));
+  await video.play();
 }
 
 async function mulai() {
-  const vision = await FilesetResolver.forVisionTasks(PAKET + "/wasm");
-  const pengenal = await GestureRecognizer.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
-    runningMode: "VIDEO",
-    numHands: 2,
-    minHandDetectionConfidence: 0.6,
-    minHandPresenceConfidence: 0.6,
-    minTrackingConfidence: 0.6
-  });
+  await nyalakanKamera(); // minta izin dulu, baru unduh yang berat
+  judul.textContent = "Menyiapkan…";
+  catatan.textContent = "Mengunduh pendeteksi tangan dan wajah. Pertama kali agak lama.";
 
-  const titikMuka = await FaceLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: MODEL_TITIK, delegate: "GPU" },
-    runningMode: "VIDEO",
-    numFaces: 3
-  });
+  // dimuat di sini supaya tab tetap jalan walau internet/CDN bermasalah
+  const { GestureRecognizer, FaceLandmarker, FilesetResolver } = await import(PAKET + "/vision_bundle.mjs");
+  document.fonts.load('400 40px "Bagel Fat One"').catch(() => {});
 
-  info.textContent = "Izinkan akses kamera";
-  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
-  await video.play();
-  layar.width = bersih.width = video.videoWidth;
-  layar.height = bersih.height = video.videoHeight;
-  document.getElementById("jepret").disabled = false;
+  const masuk = [0, 0];
+  const lapor = i => n => { masuk[i] = n; judul.textContent = `Menyiapkan… ${((masuk[0] + masuk[1]) / 1048576).toFixed(1)} MB`; };
+  const [dataTangan, dataMuka, vision] = await Promise.all([
+    unduh(MODEL, lapor(0)), unduh(MODEL_TITIK, lapor(1)), FilesetResolver.forVisionTasks(PAKET + "/wasm")
+  ]);
+  const pengenal = await buatModel(GestureRecognizer, vision, dataTangan, { numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6 });
+  const titikMuka = await buatModel(FaceLandmarker, vision, dataMuka, { numFaces: 3 });
 
-  let terakhir = -1;
+  let terakhir = -1, ke = 0, tangan = null, errorBeruntun = 0;
+  function satuFrame() {
+    if (video.currentTime === terakhir || !video.videoWidth) return;
+    terakhir = video.currentTime;
+    // ukuran bisa berubah kalau HP diputar
+    if (layar.width !== video.videoWidth || layar.height !== video.videoHeight || bersih.width !== video.videoWidth) {
+      layar.width = bersih.width = video.videoWidth;
+      layar.height = bersih.height = video.videoHeight;
+    }
+    const now = performance.now();
+    // deteksi tangan cukup sesekali di mode yang tidak bergantung padanya (lebih ringan)
+    const jeda = app.tab === "filter" ? 1 : app.tab === "game" ? 2 : 3;
+    if (!tangan || ke++ % jeda === 0) tangan = pengenal.recognizeForVideo(video, now);
+
+    bctx.save();
+    bctx.scale(-1, 1);
+    bctx.drawImage(video, -layar.width, 0, layar.width, layar.height);
+    bctx.restore();
+    ctx.drawImage(bersih, 0, 0);
+    if (app.tab === "game") prosesGame(tangan, titikMuka.detectForVideo(video, now).faceLandmarks[0], now);
+    else if (app.tab === "filter") prosesBingkai(tangan, now);
+    else {
+      prosesBooth(titikMuka.detectForVideo(video, now).faceLandmarks, now);
+      cekReaksi(tangan, now);
+      cekTelapak(tangan, now);
+      gambarReaksi(now);
+    }
+    if (!menunggu.hidden && ulang.hidden) {
+      menunggu.hidden = true;
+      document.getElementById("jepret").disabled = false;
+    }
+  }
   function putar() {
-    if (video.currentTime !== terakhir) {
-      terakhir = video.currentTime;
-      const now = performance.now();
-      const hasil = pengenal.recognizeForVideo(video, now);
-      bctx.save();
-      bctx.scale(-1, 1);
-      bctx.drawImage(video, -layar.width, 0, layar.width, layar.height);
-      bctx.restore();
-      ctx.drawImage(bersih, 0, 0);
-      if (app.tab === "game") prosesGame(hasil, titikMuka.detectForVideo(video, now).faceLandmarks[0], now);
-      else if (app.tab === "filter") prosesBingkai(hasil, now);
-      else {
-        prosesBooth(titikMuka.detectForVideo(video, now).faceLandmarks, now);
-        cekPeace(hasil, now);
-      }
+    try { satuFrame(); errorBeruntun = 0; }
+    catch (e) {
+      // satu frame gagal tidak boleh menghentikan semuanya
+      console.error(e);
+      if (++errorBeruntun > 60) return gagal("Pendeteksinya berhenti. Coba muat ulang halaman.");
     }
     requestAnimationFrame(putar);
   }
   putar();
 }
 
+// simpan pustaka dan model di perangkat supaya kunjungan berikutnya cepat
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
 mulai().catch(e => {
   console.error(e);
-  info.textContent = "Error: " + e.message;
+  gagal(pesanError(e));
 });

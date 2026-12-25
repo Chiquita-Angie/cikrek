@@ -23,7 +23,10 @@ function bacaHidung(muka, dt) {
   dasar += (hidung.y - dasar) * Math.min(1, dt * (siapAngkat ? 2 : 0.5));
   return { x: (1 - hidung.x) * layar.width, y: hidung.y * layar.height };
 }
-let rekor = Number(localStorage.getItem("rekorCiki")) || 0;
+// ukuran benda dan lompatan: dibatasi lebar layar supaya tetap adil di HP (layar tegak)
+const satuan = () => Math.min(layar.height, layar.width * 9 / 16);
+let rekor = 0;
+try { rekor = Number(localStorage.getItem("rekorCiki")) || 0; } catch (_) { /* mode privat */ }
 
 function lompat() {
   const now = performance.now();
@@ -35,7 +38,7 @@ function lompat() {
     sisaJarak = layar.width * 0.6;
     return;
   }
-  if (y === 0) vy = layar.height * 1.35;
+  if (y === 0) vy = satuan() * 1.35;
 }
 
 addEventListener("keydown", e => {
@@ -46,19 +49,19 @@ addEventListener("keydown", e => {
 layar.addEventListener("pointerdown", () => { if (app.tab === "game") lompat(); });
 
 function perbarui(dt, now) {
-  const W = layar.width, H = layar.height;
+  const W = layar.width, H = layar.height, S = satuan();
   const laju = Math.min(W * 1.1, W * (0.35 + waktu * 0.01));
   const susah = Math.min(1, waktu / 60); // 0 = gampang, 1 = paling susah
   waktu += dt;
 
-  vy -= H * 3.2 * dt;
+  vy -= S * 3.2 * dt;
   y = Math.max(0, y + vy * dt);
   if (y === 0) vy = 0;
 
   sisaJarak -= laju * dt;
   if (sisaJarak <= 0) {
     const sambal = Math.random() < 0.5;
-    const baru = { x: W, sambal, w: H * (sambal ? 0.05 : 0.08), h: H * (sambal ? 0.14 : 0.08) * (1 + susah * 0.35) };
+    const baru = { x: W, sambal, w: S * (sambal ? 0.05 : 0.08), h: S * (sambal ? 0.14 : 0.08) * (1 + susah * 0.35) };
     rintangan.push(baru);
     // level 3 ke atas: kadang muncul dobel
     if (level() >= 3 && Math.random() < susah * 0.5) rintangan.push({ ...baru, x: W + baru.w * 1.15 });
@@ -69,7 +72,7 @@ function perbarui(dt, now) {
   rintangan = rintangan.filter(r => r.x + r.w > 0);
 
   // tabrakan: lingkaran Ciki (agak dikecilin biar adil) lawan kotak rintangan
-  const jari = H * 0.055, cx = W * 0.15, tanah = H * 0.86, cy = tanah - jari - y;
+  const jari = S * 0.055, cx = W * 0.15, tanah = H * 0.86, cy = tanah - jari - y;
   const kena = rintangan.some(r => {
     const dx = cx - Math.max(r.x, Math.min(cx, r.x + r.w));
     const dy = cy - Math.max(tanah - r.h, Math.min(cy, tanah));
@@ -79,14 +82,14 @@ function perbarui(dt, now) {
     status = "kalah";
     selesaiPada = now;
     const skor = Math.floor(waktu * 10);
-    if (skor > rekor) { rekor = skor; localStorage.setItem("rekorCiki", rekor); }
+    if (skor > rekor) { rekor = skor; try { localStorage.setItem("rekorCiki", rekor); } catch (_) { /* mode privat */ } }
   }
 }
 
 function kotakBulat(x, atas, w, h, r, warna) {
   ctx.fillStyle = warna;
   ctx.beginPath();
-  ctx.roundRect(x, atas, w, h, r);
+  if (ctx.roundRect) ctx.roundRect(x, atas, w, h, r); else ctx.rect(x, atas, w, h);
   ctx.fill();
 }
 
@@ -98,36 +101,36 @@ function lingkaran(x, atas, r, warna) {
 }
 
 function tulis(teks, x, atas, ukuran, rata = "center") {
-  ctx.font = `bold ${ukuran}px system-ui, sans-serif`;
+  ctx.font = `400 ${ukuran}px "Bagel Fat One", system-ui, sans-serif`;
   ctx.textAlign = rata;
   ctx.lineWidth = ukuran / 6;
-  ctx.strokeStyle = "#000";
+  ctx.strokeStyle = "#231A33";
   ctx.strokeText(teks, x, atas);
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#FFF7E3";
   ctx.fillText(teks, x, atas);
 }
 
 function gambar() {
-  const W = layar.width, H = layar.height, tanah = H * 0.86;
-  ctx.fillStyle = "rgba(20, 10, 45, .45)";
+  const W = layar.width, H = layar.height, S = satuan(), tanah = H * 0.86;
+  ctx.fillStyle = "rgba(35, 26, 51, .5)";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#f59e0b";
-  ctx.fillRect(0, tanah, W, H * 0.012);
+  ctx.fillStyle = "#FF9EBF";
+  ctx.fillRect(0, tanah, W, H * 0.014);
 
   for (const r of rintangan) {
     const atas = tanah - r.h;
     if (r.sambal) {
-      kotakBulat(r.x, atas + r.h * 0.25, r.w, r.h * 0.75, r.w * 0.2, "#dc2626");
-      kotakBulat(r.x + r.w * 0.25, atas, r.w * 0.5, r.h * 0.3, r.w * 0.1, "#16a34a");
+      kotakBulat(r.x, atas + r.h * 0.25, r.w, r.h * 0.75, r.w * 0.2, "#E5321F");
+      kotakBulat(r.x + r.w * 0.25, atas, r.w * 0.5, r.h * 0.3, r.w * 0.1, "#FFF7E3");
     } else {
-      kotakBulat(r.x, atas, r.w, r.h, r.w * 0.2, "#7dd3fc");
-      kotakBulat(r.x + r.w * 0.15, atas + r.h * 0.15, r.w * 0.25, r.h * 0.4, r.w * 0.08, "#e0f2fe");
+      kotakBulat(r.x, atas, r.w, r.h, r.w * 0.2, "#BDE6F2");
+      kotakBulat(r.x + r.w * 0.15, atas + r.h * 0.15, r.w * 0.25, r.h * 0.4, r.w * 0.08, "#ffffff");
     }
   }
 
-  // si Ciki: bola keju bermata
-  const jari = H * 0.055, cx = W * 0.15, cy = tanah - jari - y;
-  lingkaran(cx, cy, jari, "#fbbf24");
+  // si Ciki: bola pink bermata
+  const jari = satuan() * 0.055, cx = W * 0.15, cy = tanah - jari - y;
+  lingkaran(cx, cy, jari, "#FF9EBF");
   for (const [dx, dy] of [[-0.5, 0.2], [-0.2, -0.6], [0.3, 0.55]]) lingkaran(cx + dx * jari, cy + dy * jari, jari * 0.1, "#d97706");
   for (const dx of [0.15, 0.6]) {
     lingkaran(cx + dx * jari, cy - jari * 0.2, jari * 0.2, "#fff");
@@ -135,11 +138,11 @@ function gambar() {
   }
 
   const skor = Math.floor(waktu * 10);
-  tulis(`Level ${level()}   Skor ${skor}   Rekor ${rekor}`, W - H * 0.04, H * 0.08, H * 0.05, "right");
-  if (status === "siap") tulis("Angkat hidung untuk mulai", W / 2, H * 0.45, H * 0.08);
+  tulis(`Level ${level()}   Skor ${skor}   Rekor ${rekor}`, W - S * 0.04, H * 0.08, S * 0.045, "right");
+  if (status === "siap") tulis("Angkat hidung untuk mulai", W / 2, H * 0.45, S * 0.07);
   if (status === "kalah") {
-    tulis("Nabrak", W / 2, H * 0.4, H * 0.1);
-    tulis("Angkat hidung untuk main lagi", W / 2, H * 0.52, H * 0.055);
+    tulis("Nabrak", W / 2, H * 0.4, S * 0.1);
+    tulis("Angkat hidung untuk main lagi", W / 2, H * 0.52, S * 0.05);
   }
 }
 
@@ -160,9 +163,9 @@ export function prosesGame(hasil, muka, now) {
 
   // titik penanda tangan
   for (const lm of hasil.landmarks)
-    for (const n of [4, 8]) lingkaran((1 - lm[n].x) * layar.width, lm[n].y * layar.height, 8, cubit ? "#f472b6" : "#4ade80");
+    for (const n of [4, 8]) lingkaran((1 - lm[n].x) * layar.width, lm[n].y * layar.height, 8, cubit ? "#E5321F" : "#BDE6F2");
 
-  if (hidung) lingkaran(hidung.x, hidung.y, 14, siapAngkat ? "#4ade80" : "#f472b6");
+  if (hidung) lingkaran(hidung.x, hidung.y, 14, siapAngkat ? "#BDE6F2" : "#E5321F");
 
   info.textContent = hidung ? (siapAngkat ? "" : "Lompat") : "Mukamu belum kelihatan";
 }

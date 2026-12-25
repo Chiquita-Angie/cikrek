@@ -1,6 +1,6 @@
-// Mode filter: bingkai tangan, kunci kotak, pilih filter
+// Mode Lensa: bingkai tangan, kunci kotak, pilih filter
 import { layar, ctx, info, jarak, app, buatPenghalus } from "./kanvas.js";
-import { FILTER, MODE, gambarKotak } from "./filter.js";
+import { FILTER, MODE, URUTAN, gambarKotak } from "./filter.js";
 
 const saring = buatPenghalus();
 let mode = 0;
@@ -20,6 +20,7 @@ function resetAktif() {
 function kunci() {
   if (!kotak || kotak.w <= 40 || kotak.h <= 40) return;
   daftar.push({ ...kotak, mode });
+  if (daftar.length > 4) daftar.shift();
   resetAktif();
   tunggu = true;
 }
@@ -35,7 +36,7 @@ function petakDi(px, py) {
   for (let i = semua.length - 1; i >= 0; i--) {
     const k = semua[i];
     if (k.w <= 40 || k.h <= 40 || px < k.x || py < k.y || px >= k.x + k.w || py >= k.y + k.h) continue;
-    return { k, i: Math.floor((px - k.x) / k.w * 3) + 3 * Math.floor((py - k.y) / k.h * 3) };
+    return { k, i: URUTAN[Math.floor((px - k.x) / k.w * 3) + 3 * Math.floor((py - k.y) / k.h * 3)] };
   }
 }
 function pencet({ k, i }) {
@@ -110,7 +111,7 @@ export function prosesBingkai(hasil, now) {
     resetAktif();
   }
 
-  daftar.forEach(k => gambarKotak(k, k.mode, "#facc15"));
+  daftar.forEach(k => gambarKotak(k, k.mode, "#FF9EBF"));
 
   if (n && kotak && kotak.w > 120 && kotak.h > 120) {
     const bergerak = !patokan || Object.keys(kotak).some(k => Math.abs(kotak[k] - patokan[k]) > 30);
@@ -124,7 +125,7 @@ export function prosesBingkai(hasil, now) {
     const id = daftar.indexOf(kursor.k) + ":" + (kursor.k.mode === 0 ? kursor.i : "penuh");
     if (id !== tunjukKunci) { tunjukKunci = id; tunjukSejak = now; sudahPencet = false; }
     const maju = Math.min(1, (now - tunjukSejak) / 800);
-    ctx.strokeStyle = "#f472b6";
+    ctx.strokeStyle = "#E5321F";
     ctx.lineWidth = 8;
     ctx.beginPath();
     ctx.arc(kursor.x, kursor.y, 24, -Math.PI / 2, -Math.PI / 2 + maju * 2 * Math.PI);
@@ -137,7 +138,7 @@ export function prosesBingkai(hasil, now) {
     }
   } else tunjukKunci = "";
 
-  ctx.fillStyle = "#4ade80";
+  ctx.fillStyle = "#BDE6F2";
   if (!app.motret) for (const p of titik) { ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 7); ctx.fill(); }
 
   const hitung = patokan && now - diamSejak > 400 ? " · tahan, mengunci…" : "";

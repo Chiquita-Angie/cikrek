@@ -1,5 +1,6 @@
 // Tombol jepret, hitung mundur, strip 4 foto, dan hasil foto
 import { layar, app } from "./kanvas.js";
+import { senang } from "./pemandu.js";
 
 const tombol = document.getElementById("jepret");
 const angka = document.getElementById("hitung");
@@ -66,6 +67,7 @@ export async function jepret() {
   tampilkan(jumlah > 1 ? susunStrip(foto) : foto[0]);
   app.motret = false;
   tombol.disabled = false;
+  senang();
 }
 
 tombol.addEventListener("click", () => { tombol.blur(); jepret(); });
