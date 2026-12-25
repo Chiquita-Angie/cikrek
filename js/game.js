@@ -101,9 +101,9 @@ function munculkan() {
   else if (p === "lampion") { tambah(p, x); for (let i = 0; i < 4; i++) jajan(x - 0.1 + i * 0.1, 0.055); }
   else { tambah(p, x); if (Math.random() < 0.6) busur(x + JENIS[p].w / 2, 0.33); }
   const jeda = v * (acak(1.35, 1.95) - s * 0.35);
-  // jajan di sela rintangan; pita penambah nyawa sesekali
+  // jajan di sela rintangan; hati penambah nyawa sesekali
   const tengah = akhir + jeda * 0.5;
-  if (g.nyawa < NYAWA && Math.random() < 0.16) jajan(tengah, 0.2, "pita");
+  if (g.nyawa < NYAWA && Math.random() < 0.16) jajan(tengah, 0.2, "hati");
   else if (Math.random() < 0.45) { const y = pilih([0.06, 0.06, 0.24]); for (let i = -1; i <= 1; i++) jajan(tengah + i * 0.09, y); }
   g.sisa = akhir - x + jeda;
 }
@@ -117,7 +117,7 @@ const PELANGI = ["#ff5f7e", "#ffb23e", "#ffe45e", "#5fd6a4", "#5fb4ff", "#b48aff
 function kena() {
   if (g.kebal > 0) return;
   g.nyawa--; g.kebal = 1.7; g.guncang = 1; g.beku = 0.12; g.beruntun = 0; g.dgepeng += 5;
-  serpih(g.x + X, g.y + 0.14, 18, ["#fff", "#ff8fb5", "#e5321f"]);
+  serpih(g.x + X, g.y + 0.14, 18, ["#fff", "#ffcb3d", "#e5321f"]);
   bunyi("nabrak");
   if (g.nyawa > 0) { bilang(pilih(["Aduh! Hati-hati!", "Nabrak! Ayo bangun!", "Uh, sakit nggak?"])); return; }
   status = "kalah"; selesaiPada = performance.now();
@@ -178,7 +178,7 @@ function perbarui(dt) {
     if (d < sedot) { j.x += ax / d * Math.min(d, dt * 2.4); j.y += ay / d * Math.min(d, dt * 2.4); }
     if (d < 0.085 || (Math.abs(ax) < 0.06 && j.y > g.y && j.y < atas + 0.03)) {
       j.habis = true; serpih(j.x, j.y, 6, ["#ffd34d", "#fff2b8", "#ff9a3c"], 0.45);
-      if (j.jenis === "pita") { g.nyawa = Math.min(NYAWA, g.nyawa + 1); tulisan("Nyawa +1", j.x, j.y + 0.08, 0.05, "#ff8fb5"); bunyi("super"); continue; }
+      if (j.jenis === "hati") { g.nyawa = Math.min(NYAWA, g.nyawa + 1); tulisan("Nyawa +1", j.x, j.y + 0.08, 0.05, "#ff8a6b"); bunyi("super"); continue; }
       g.beruntun = t < g.beruntunSampai ? g.beruntun + 1 : 0; g.beruntunSampai = t + 0.7;
       g.ciki++; g.bonus += 5; bunyi("kriuk", g.beruntun);
       if (!g.super && ++g.isi >= PENUH) { g.isi = 0; g.super = 6; g.guncang = 0.5; tulisan("MODE KRIUK!", null, 0.66, 0.11, "#ffe45e"); serpih(mx, my, 30, PELANGI, 1.2); bunyi("super"); bilang("Mode kriuk! Tabrak semuanya!"); }
@@ -200,8 +200,9 @@ function hiasan(dt) { // tetap bergerak walau sudah kalah
 /* ---------- gambar ---------- */
 const bulat = (x, y, r, w) => { ctx.fillStyle = w; ctx.beginPath(); ctx.arc(x, y, r, 0, PI2); ctx.fill(); };
 const kotak = (x, y, w, h, r, warna) => { ctx.fillStyle = warna; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); };
-const pitaBentuk = new Path2D("M0 0C-7-21-35-27-38-7-41 15-15 21 0 0ZM0 0C7-21 35-27 38-7 41 15 15 21 0 0Z");
-function gambarPita(x, y, s, isi = "#ff8fb5", simpul = "#d92b1a") { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = isi; ctx.fill(pitaBentuk); bulat(0, 0, 9, simpul); ctx.restore(); }
+const hatiBentuk = new Path2D("M0 17C-30-2-20-24-7-20-3-19-1-16 0-13 1-16 3-19 7-20 20-24 30-2 0 17Z"), bintangBentuk = new Path2D("M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z");
+function gambarHati(x, y, s, isi = "#f0402e", tepi = "#2b2040") { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = "round"; if (tepi) { ctx.strokeStyle = tepi; ctx.lineWidth = 9; ctx.stroke(hatiBentuk); } ctx.fillStyle = isi; ctx.fill(hatiBentuk); if (tepi) { ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3.4; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(-6, -8, 6, 3.3, 4.6); ctx.stroke(); } ctx.restore(); }
+function gambarBintang(x, y, s, isi = "#ffcb3d", tepi = "#c9680f") { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.2); ctx.scale(s, s); ctx.lineJoin = "round"; for (const [w, l] of [[tepi, 17], [isi, 11]]) { ctx.strokeStyle = ctx.fillStyle = w; ctx.lineWidth = l; ctx.stroke(bintangBentuk); ctx.fill(bintangBentuk); } ctx.restore(); }
 function tulis(teks, x, y, uk, rata = "center", w = "#fff", tepi = "#2b2040") {
   ctx.font = `800 ${uk}px "Bricolage Grotesque", system-ui, sans-serif`; ctx.textAlign = rata; ctx.lineJoin = "round";
   if (tepi) { ctx.lineWidth = uk * 0.2; ctx.strokeStyle = tepi; ctx.strokeText(teks, x, y); }
@@ -244,7 +245,7 @@ function gambarBenda(b) {
 
 function gambarJajan(j) {
   const x = j.x - g.x, y = -j.y + Math.sin(t * 4 + j.f) * 0.006;
-  if (j.jenis === "pita") { bulat(x, y, 0.045, "rgba(255,255,255,.4)"); return gambarPita(x, y, 0.0009 * (1 + Math.sin(t * 6) * 0.08)); }
+  if (j.jenis === "hati") { bulat(x, y, 0.045, "rgba(255,255,255,.4)"); return gambarHati(x, y, 0.0014 * (1 + Math.sin(t * 6) * 0.08)); }
   ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2 + j.f) * 0.35); // ciki keju berbentuk bintang gembul
   bulat(0, 0, 0.034, "rgba(255,240,170,.35)");
   ctx.lineJoin = "round"; ctx.strokeStyle = "#a8480c"; ctx.fillStyle = "#ffc93c"; ctx.lineWidth = 0.018; ctx.beginPath();
@@ -256,20 +257,20 @@ function gambarHud(atas, S) {
   const k = lebar < 1.6 ? 1.3 : 1.08, kiriAtas = ctx.getTransform(); // di HP dibesarkan
   ctx.translate(0, -atas); ctx.scale(k, k); const y = 0, x = 0.03, r = 0.075, tepi = lebar / k;
   // cermin kecil: posisi hidung terhadap garis lompat dan merunduk
-  ctx.save(); bulat(x + r, y + 0.035 + r, r + 0.009, adaMuka(performance.now()) ? "#fff" : "#ff8fb5"); ctx.beginPath(); ctx.arc(x + r, y + 0.035 + r, r, 0, PI2); ctx.clip();
+  ctx.save(); bulat(x + r, y + 0.035 + r, r + 0.009, adaMuka(performance.now()) ? "#fff" : "#ff9a5c"); ctx.beginPath(); ctx.arc(x + r, y + 0.035 + r, r, 0, PI2); ctx.clip();
   ctx.fillStyle = "#2b2040"; ctx.fillRect(x, y, 0.2, 0.2);
   if (muka && bersih.width) {
     const h = Math.abs(muka[152].y - muka[10].y) * bersih.height * 1.75, cx = (1 - muka[4].x) * bersih.width, cy = (dasar ?? muka[4].y) * bersih.height;
     ctx.drawImage(bersih, cx - h / 2, cy - h / 2, h, h, x, y + 0.035, r * 2, r * 2);
-  } else gambarPita(x + r, y + 0.035 + r, 0.0012, "#5d4d73", "#8a7a99");
+  } else gambarBintang(x + r, y + 0.035 + r, 0.0016, "#5d4d73", "#8a7a99");
   ctx.restore();
   const mx = x + r * 2 + 0.03, m0 = y + 0.035, mh = r * 2, letak = jepit(0.5 - gerak * 2.4, 0.04, 0.96);
   kotak(mx - 0.009, m0, 0.018, mh, 0.009, "rgba(43,32,64,.55)");
   kotak(mx - 0.009, m0, 0.018, mh * 0.26, 0.009, tahan.hidung ? "#5fd6a4" : "rgba(255,255,255,.55)"); kotak(mx - 0.009, m0 + mh * 0.764, 0.018, mh * 0.236, 0.009, tunduk.hidung ? "#5fb4ff" : "rgba(255,255,255,.55)");
-  if (muka) { bulat(mx, m0 + mh * letak, 0.015, "#2b2040"); bulat(mx, m0 + mh * letak, 0.011, tahan.hidung ? "#5fd6a4" : tunduk.hidung ? "#5fb4ff" : "#ff8fb5"); }
+  if (muka) { bulat(mx, m0 + mh * letak, 0.015, "#2b2040"); bulat(mx, m0 + mh * letak, 0.011, tahan.hidung ? "#5fd6a4" : tunduk.hidung ? "#5fb4ff" : "#ffcb3d"); }
 
   const hx = mx + 0.055;
-  for (let i = 0; i < NYAWA; i++) gambarPita(hx + i * 0.072, y + 0.072, 0.00092, i < g.nyawa ? "#ff8fb5" : "rgba(43,32,64,.4)", i < g.nyawa ? "#d92b1a" : "rgba(43,32,64,.55)");
+  for (let i = 0; i < NYAWA; i++) i < g.nyawa ? gambarHati(hx + i * 0.066, y + 0.072, 0.00115) : gambarHati(hx + i * 0.066, y + 0.072, 0.00115, "rgba(43,32,64,.4)", null);
   const isi = g.super > 0 ? g.super / 6 : g.isi / PENUH, l = 0.22; // pengisi mode kriuk
   kotak(hx - 0.032, y + 0.118, l, 0.034, 0.017, "rgba(43,32,64,.6)");
   if (isi > 0) { const s = ctx.createLinearGradient(hx, 0, hx + l, 0); if (g.super > 0) PELANGI.forEach((w, i) => s.addColorStop(i / 5, w)); else { s.addColorStop(0, "#ffb23e"); s.addColorStop(1, "#ffe45e"); } kotak(hx - 0.027, y + 0.123, Math.max(0.024, (l - 0.01) * isi), 0.024, 0.012, s); }
@@ -291,11 +292,11 @@ function gambarKalah(atas) {
   const asal = ctx.getTransform(), k = sempit ? 1.35 : 1.1; ctx.translate(lebar / 2, tengahY); ctx.scale(k, k); ctx.translate(-lebar / 2, -tengahY);
   ctx.save(); ctx.translate(px, tengahY); ctx.rotate(-0.07 * e); ctx.scale(e, e); // foto muka saat nabrak
   ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 24; kotak(-0.2, -0.24, 0.4, 0.48, 0.018, "#fffafc"); ctx.shadowBlur = 0;
-  if (kartu.foto) ctx.drawImage(kartu.foto, -0.178, -0.218, 0.356, 0.356); tulis(kartu.komentar, 0, 0.2, 0.034, "center", "#2b2040", null); gambarPita(0, -0.24, 0.0011); ctx.restore();
+  if (kartu.foto) ctx.drawImage(kartu.foto, -0.178, -0.218, 0.356, 0.356); tulis(kartu.komentar, 0, 0.2, 0.034, "center", "#2b2040", null); gambarBintang(0, -0.24, 0.0013); ctx.restore();
   ctx.globalAlpha = u;
   tulis(kartu.rekor ? "Rekor baru!" : "Nabrak!", tx, tengahY - 0.13, sempit ? 0.09 : 0.1, "left", kartu.rekor ? "#ffe45e" : "#fff");
   tulis(`${kartu.skor} poin`, tx, tengahY - 0.03, 0.075, "left"); tulis(`${kartu.ciki} ciki dimakan`, tx, tengahY + 0.035, 0.036, "left"); tulis(`Rekor ${rekor}`, tx, tengahY + 0.085, 0.036, "left");
-  if (u === 1) tulis(pakaiHidung ? "Dongak buat lari lagi" : "Spasi atau ketuk buat lagi", tx, tengahY + 0.17 + Math.sin(t * 4) * 0.004, 0.036, "left", "#ff8fb5"); ctx.globalAlpha = 1; ctx.setTransform(asal);
+  if (u === 1) tulis(pakaiHidung ? "Dongak buat lari lagi" : "Spasi atau ketuk buat lagi", tx, tengahY + 0.17 + Math.sin(t * 4) * 0.004, 0.036, "left", "#ffe45e"); ctx.globalAlpha = 1; ctx.setTransform(asal);
 }
 
 function gambarSiap(atas) {

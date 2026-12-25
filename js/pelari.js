@@ -1,11 +1,11 @@
-// Pelari: badan Chubby dengan muka pemain sendiri (kalau kamera melihatnya)
+// Pelari: anak berhoodie dengan muka pemain sendiri (kalau kamera melihatnya)
 import { bersih } from "./kanvas.js";
 
 const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
 const BAGIAN = ["hair", "legL", "legR", "body", "armL", "armR", "head"], bagian = {};
-const PERBESAR = 1.5; // piksel per satuan gambar Chubby
+const PERBESAR = 1.5; // piksel per satuan gambar
 
-// pecah gambar Chubby jadi potongan supaya bisa digerakkan di kanvas
+// pecah gambar pelari jadi potongan supaya bisa digerakkan di kanvas
 async function potong(svg, nama, buang = []) {
   const s = svg.cloneNode(true);
   for (const n of s.querySelectorAll("[data-p]")) {
@@ -23,7 +23,7 @@ async function potong(svg, nama, buang = []) {
   return k;
 }
 export async function siapkanPelari() {
-  const teks = await (await fetch("assets/chubby.svg")).text(), kotak = document.createElement("div");
+  const teks = await (await fetch("assets/pelari.svg")).text(), kotak = document.createElement("div");
   kotak.className = "chubby"; kotak.style.cssText = "position:fixed;left:-999px;width:240px;visibility:hidden"; kotak.innerHTML = teks; document.body.append(kotak);
   const versi = mood => { // buang ekspresi yang sedang tidak dipakai
     kotak.dataset.mood = mood;

@@ -157,7 +157,7 @@ function noda(c, x, y, rx, ry, warna, alfa) {
   s.addColorStop(0, `rgba(${r},${g},${b},${alfa})`); s.addColorStop(0.45, `rgba(${r},${g},${b},${alfa * 0.6})`); s.addColorStop(1, `rgba(${r},${g},${b},0)`);
   c.fillStyle = s; c.beginPath(); c.arc(0, 0, 1, 0, 2 * PI); c.fill(); c.restore();
 }
-const pipi = (c, w = "#ff5a6e", a = 0.34) => { for (const s of [-1, 1]) noda(c, s * 0.74, -0.52, 0.46, 0.32, w, a); };
+const pipi = (c, w = "#ff5a6e", a = 0.34) => { for (const s of [-1, 1]) noda(c, s * 0.74, -0.52, 0.46, 0.32, w, a * 0.55); };
 const bayangan = (c, x, y, rx, ry, a) => noda(c, x, y, rx, ry, "#2a1208", a);
 
 /* ---------- kacamata ---------- */
@@ -410,31 +410,26 @@ function mahkotaBunga(T) {
   return { grup, gerak(m, s) { grup.position.set(0, m.dahi + 0.12, 0); grup.scale.set(m.lebar / 1.2, 1, 1); grup.rotation.set(s.angguk * 0.08, 0, s.goyang * 0.08); }, cat(c) { bayangan(c, 0, 0.86, 1.3, 0.3, 0.34); pipi(c, "#ff7d8c", 0.26); } };
 }
 
-function pita(T) {
-  const grup = new T.Group(), dalam = new T.Group(), satin = new T.MeshPhysicalMaterial({ color: "#ff7fae", roughness: 0.42, sheen: 1, sheenColor: "#ffd3e4", sheenRoughness: 0.35, clearcoat: 0.25, clearcoatRoughness: 0.4, side: T.DoubleSide });
-  const sisi = [];
-  for (const s of [-1, 1]) {
-    const lipat = (u, v) => 1 + 0.11 * Math.sin(u * 2 * PI * 5) * (1 - v) * halus(0, 0.12, v);
-    const simpul = new T.Mesh(permukaan(T, 60, 26, (u, v) => {
-      const a = u * 2 * PI, h = (0.1 + 0.36 * Math.pow(Math.sin(v * PI * 0.62), 0.9)) * lipat(u, v) * (1 - 0.9 * Math.pow(v, 9)), d = (0.07 + 0.17 * Math.sin(v * PI * 0.8)) * lipat(u, v) * (1 - 0.92 * Math.pow(v, 7));
-      return [s * (0.05 + v * 0.66), h * Math.sin(a) + v * 0.1, d * Math.cos(a) + 0.02];
-    }), satin);
-    const ekor = new T.Mesh(permukaan(T, 10, 20, (u, v) => {
-      const x = (u - 0.5) * 2, w = 0.06 + 0.15 * v, ujung = v > 0.94 ? (1 - Math.abs(x)) * 0.12 : 0;
-      return [s * (0.04 + v * 0.36) + x * w, -v * 0.72 + ujung, 0.02 + 0.06 * Math.sin(v * 5 + x) + 0.03 * Math.cos(x * 4)];
-    }), satin);
-    sisi.push([simpul, ekor, s]); dalam.add(simpul, ekor);
-  }
-  const ikat = new T.Mesh(new T.SphereGeometry(0.15, 28, 20), satin); ikat.scale.set(0.85, 1.05, 0.95); ikat.position.z = 0.1; dalam.add(ikat);
-  dalam.scale.setScalar(1.12); grup.add(dalam);
-  return {
-    grup,
-    gerak(m, s) {
-      dalam.position.set(0.66 * m.lebar / 1.2, m.dahi + 0.36, 0.22); dalam.rotation.set(-0.1, 0.25, -0.38 + s.goyang * 0.15);
-      for (const [a, b, k] of sisi) { a.rotation.z = -k * s.angguk * 0.4; b.rotation.z = s.goyang * 0.8; }
-    },
-    cat(c) { pipi(c, "#ff5f95", 0.34); }
-  };
+function topi(T) {
+  const grup = new T.Group(), kain = w => new T.MeshPhysicalMaterial({ color: w, roughness: 0.85, sheen: 0.12, sheenRoughness: 0.6, sheenColor: "#ffffff", side: T.DoubleSide });
+  const biru = kain("#24407f"), kuning = kain("#f7a614"), CZ = -1.3, RX = 1.27, RZ = 1.62;
+  // kubah enam panel, tiap jahitannya sedikit masuk
+  const kubah = new T.Mesh(permukaan(T, 96, 24, (u, v) => {
+    const a = u * 2 * PI, f = v * PI / 2, j = 1 - 0.02 * Math.exp(-(((Math.abs(((a * 3 / PI) % 1 + 1) % 1 - 0.5) - 0.5) / 0.035) ** 2)) * (1 - v * 0.6), c = Math.pow(Math.cos(f), 0.82);
+    return [Math.sin(a) * RX * c * j, 1.02 * Math.sin(f) * j, CZ + Math.cos(a) * RZ * c * j];
+  }), biru);
+  const lidah = g => permukaan(T, 40, 14, (u, v) => {
+    const a = (u - 0.5) * 2.3, x = Math.sin(a) * RX * (1 + 0.03 * v), panjang = 0.95 * Math.pow(Math.max(0, Math.cos(a * 1.366)), 0.6);
+    return [x, 0.02 - g - v * 0.27 - 0.12 * (x / RX) ** 2 * (0.25 + v * 0.75), CZ + Math.cos(a) * RZ * 0.99 + v * panjang];
+  });
+  const kancing = new T.Mesh(new T.SphereGeometry(0.07, 18, 12), kuning); kancing.position.set(0, 1.02, CZ); kancing.scale.y = 0.55;
+  const pita = new T.Mesh(permukaan(T, 72, 3, (u, v) => [Math.sin(u * 2 * PI) * RX * 1.006, v * 0.08, CZ + Math.cos(u * 2 * PI) * RZ * 1.006]), kain("#24396e"));
+  // bordir bintang ciki di depan
+  const b = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI + PI / 2, r = i % 2 ? 0.11 : 0.19; b[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
+  const bintang = new T.Mesh(new T.ExtrudeGeometry(b, { depth: 0.02, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.025, bevelSegments: 4 }), kuning);
+  bintang.position.set(0, 0.42, CZ + RZ * 0.93); bintang.rotation.x = -0.32;
+  grup.add(kubah, new T.Mesh(lidah(0), kuning), new T.Mesh(lidah(0.035), kuning), kancing, pita, bintang);
+  return { grup, gerak(m, s) { grup.position.set(0, m.dahi - 0.02, 0.06); grup.scale.set(m.lebar / 1.2, 1, 1); grup.rotation.set(-0.07 + s.angguk * 0.04, 0, s.goyang * 0.04); }, cat(c) { bayangan(c, 0, 0.62, 1.4, 0.5, 0.5); } };
 }
 
 function tanduk(T) {
@@ -495,7 +490,7 @@ export const AKSESORI = [
   { id: "kelinci", nama: "Kelinci", buat: kelinci },
   { id: "kumis", nama: "Kumis", buat: kumis },
   { id: "bunga", nama: "Mahkota bunga", buat: mahkotaBunga },
-  { id: "pita", nama: "Pita", buat: pita },
+  { id: "topi", nama: "Topi", buat: topi },
   { id: "tanduk", nama: "Tanduk", buat: tanduk },
   { id: "kupu", nama: "Kupu-kupu", buat: kupu }
 ];

@@ -121,7 +121,7 @@ export function prosesBingkai(hasil, now) {
     resetAktif();
   }
 
-  daftar.forEach(k => gambarKotak(k, k.mode, "#FF9EBF"));
+  daftar.forEach(k => gambarKotak(k, k.mode, "#ffcb3d"));
 
   if (n && kotak && kotak.w > 120 && kotak.h > 120) {
     const bergerak = !patokan || Object.keys(kotak).some(k => Math.abs(kotak[k] - patokan[k]) > 30);

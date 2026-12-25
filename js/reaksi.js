@@ -310,33 +310,33 @@ function tanganChubby(c, x, y, r, bawah) {
   c.translate(-12.5, -11.5);
   c.lineCap = "round";
   const garis = (warna, tebal, ...t) => { c.strokeStyle = warna; c.lineWidth = tebal; c.beginPath(); c.moveTo(t[0], t[1]); c.lineTo(t[2], t[3]); c.stroke(); };
-  c.fillStyle = "#fff1d0";
+  c.fillStyle = "#f9b62c";
   c.beginPath(); c.ellipse(20, 14.8, 4.6, 6.2, 0, 0, TAU); c.fill();
   garis("#ffd2bc", 5.2, 11.2, 11, 9.6, 3.8);
   garis("#ffd2bc", 10.6, 9.8, 14.8, 11.6, 14.8);
-  garis("#ff8fb5", 2.6, 16.8, 10.8, 16.8, 18.8);
+  garis("#e0920f", 2.6, 16.8, 10.8, 16.8, 18.8);
   for (const g of [12.4, 15, 17.6]) garis("#e9a98f", 0.75, 5.6, g, 8.8, g);
   c.restore();
 }
 
-// gelembung permen karet: tembus pandang, isi video di belakangnya sedikit diperbesar
+// gelembung soda: tembus pandang, isi video di belakangnya sedikit diperbesar
 function gelembung(x, y, r) {
   if (r < 1) return;
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = r * 0.35; ctx.shadowOffsetY = r * 0.1;
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
-  ctx.fillStyle = "rgba(255,143,181,.3)"; ctx.fill();
+  ctx.fillStyle = "rgba(92,190,222,.3)"; ctx.fill();
   ctx.shadowColor = "transparent";
   ctx.clip();
   const sisi = r * 2 / 1.18;
   ctx.drawImage(layar, x - sisi / 2, y - sisi / 2, sisi, sisi, x - r, y - r, r * 2, r * 2);
-  isi(ctx, "rgba(255,120,168,.42)", x - r, y - r, r * 2, r * 2);
+  isi(ctx, "rgba(60,170,214,.4)", x - r, y - r, r * 2, r * 2);
   isi(ctx, pendar(ctx, x, y, r, [[0, "rgba(255,255,255,.04)"], [0.72, "rgba(255,255,255,.1)"], [1, "rgba(255,255,255,.55)"]]), x - r, y - r, r * 2, r * 2);
   ctx.restore();
 
   ctx.save();
   const tepi = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
-  tepi.addColorStop(0, "#ffd3e2"); tepi.addColorStop(0.5, "#ff8fb5"); tepi.addColorStop(1, "#e0457c");
+  tepi.addColorStop(0, "#d6f5ff"); tepi.addColorStop(0.5, "#6fcbe6"); tepi.addColorStop(1, "#2382b0");
   ctx.strokeStyle = tepi;
   ctx.lineWidth = Math.max(1, r * 0.028);
   ctx.beginPath(); ctx.arc(x, y, r * 0.985, 0, TAU); ctx.stroke();

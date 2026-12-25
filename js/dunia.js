@@ -2,9 +2,9 @@
 // Tiap lapisan digambar sekali ke kanvas, lalu tinggal digeser. Satuan 1 = tinggi layar.
 const PI2 = 2 * Math.PI;
 export const TEMA = [
-  { nama: "Sore di pasar", langit: ["#ff9fa6", "#ffc9a8", "#fff0d2"], bola: ["#fff6d8", 0.72, 0.42, 0.085], awan: "rgba(255,255,255,.5)", jauh: "#e8899f", dekat: "#c9668a", gedung: "#a84f7c", jendela: "#ffd98a", malam: 0.25, jalan: ["#f7c6a8", "#e7a58c", "#fbe0c8"], daun: "#8c4a78" },
+  { nama: "Sore di pasar", langit: ["#ff9670", "#ffc48c", "#fff0cd"], bola: ["#fff6d8", 0.72, 0.42, 0.085], awan: "rgba(255,255,255,.5)", jauh: "#e08d6c", dekat: "#bd6a5c", gedung: "#94525c", jendela: "#ffd98a", malam: 0.25, jalan: ["#f7c6a8", "#e7a58c", "#fbe0c8"], daun: "#6d7a3c" },
   { nama: "Pasar malam", langit: ["#171233", "#35265f", "#7c4a8f"], bola: ["#fdf3cf", 0.76, 0.2, 0.06], awan: "rgba(160,130,210,.18)", jauh: "#3f2f6b", dekat: "#2f2356", gedung: "#231a45", jendela: "#ffcf6b", malam: 1, jalan: ["#6b4f8e", "#513a74", "#8a6cb0"], daun: "#1d1638", bintang: true },
-  { nama: "Subuh", langit: ["#6d86cf", "#e9aecb", "#ffe2c4"], bola: ["#fff1c9", 0.6, 0.62, 0.1], awan: "rgba(255,236,240,.55)", jauh: "#a58bc4", dekat: "#8069ac", gedung: "#6a5698", jendela: "#ffe0a0", malam: 0.5, jalan: ["#d9b3cf", "#b98fb8", "#eed3e4"], daun: "#574487" },
+  { nama: "Subuh", langit: ["#5f86cf", "#b9b6e0", "#ffe2bd"], bola: ["#fff1c9", 0.6, 0.62, 0.1], awan: "rgba(255,236,240,.55)", jauh: "#a58bc4", dekat: "#8069ac", gedung: "#6a5698", jendela: "#ffe0a0", malam: 0.5, jalan: ["#d9b3cf", "#b98fb8", "#eed3e4"], daun: "#574487" },
   { nama: "Siang bolong", langit: ["#4fb9ea", "#a5e1f4", "#fbf6df"], bola: ["#fffbe0", 0.82, 0.16, 0.07], awan: "rgba(255,255,255,.9)", jauh: "#8ed0a8", dekat: "#5fb58c", gedung: "#3f9a86", jendela: "#dff6ee", malam: 0, jalan: ["#ffe0a8", "#efc07c", "#fff0cf"], daun: "#2f8070" }
 ];
 const L = 3.2; // panjang satu potong latar

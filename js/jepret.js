@@ -42,12 +42,11 @@ function susunStrip(foto) {
   x.font = '600 26px "Bricolage Grotesque", system-ui, sans-serif';
   x.textAlign = "right";
   x.fillText(new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), c.width - tepi, c.height - 34);
-  // pita kecil di tengah bawah
+  // bintang ciki kecil di tengah bawah
   x.translate(c.width / 2, c.height - 44);
-  x.fillStyle = "#d92b1a";
-  x.fill(new Path2D("M0 0C-7-21-35-27-38-7-41 15-15 21 0 0ZM0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"));
-  x.fillStyle = "#2b2040";
-  x.beginPath(); x.arc(0, 0, 9, 0, 2 * Math.PI); x.fill();
+  const bintang = new Path2D("M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z");
+  x.lineJoin = "round"; x.scale(0.8, 0.8);
+  for (const [warna, tebal] of [["#c9680f", 17], ["#ffcb3d", 11]]) { x.strokeStyle = x.fillStyle = warna; x.lineWidth = tebal; x.stroke(bintang); x.fill(bintang); }
   return c;
 }
 

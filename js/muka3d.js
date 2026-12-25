@@ -102,7 +102,7 @@ function ukur(lm, W, H, o, now) {
   const m = { batang: titik("b", 168), hidung: titik("h", 4), kumis: titik("k", 164), bibir: titik("a", 0), bibirBawah: titik("w", 14), dahi: h("d", lokal(10).y, 1), lebar: h("l", jepit((lokal(234).x - lokal(454).x) / 2, 0.95, 1.5), 1) };
   o.matriks.makeBasis(X.clone().multiplyScalar(u), Y.clone().multiplyScalar(u), Z.clone().multiplyScalar(u)).setPosition(P);
 
-  // pegas: telinga dan pita tertinggal lalu mengayun
+  // pegas: telinga tertinggal lalu mengayun
   const dt = o.t ? Math.min(0.05, Math.max(0.001, (now - o.t) / 1000)) : 0.016, g = o.goyangan;
   if (o.unit && !o.awal) {
     const miring = Math.atan2(X.y, X.x), vx = (P.x - o.pusat.x) / u / dt + (miring - o.miring) / dt * -1.2, vy = (P.y - o.pusat.y) / u / dt + (Z.y - o.angguk) / dt * 0.6;

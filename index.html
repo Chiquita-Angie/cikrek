@@ -9,22 +9,22 @@
 <meta property="og:description" content="Photobooth dengan aksesori 3D, lensa lucu, dan game lari pakai mukamu sendiri.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chiquita-angie.github.io/cikrek/">
-<meta name="theme-color" content="#f8c9d8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-42 -42 84 84'%3E%3Cpath fill='%23ff8fb5' d='M0 0C-7-21-35-27-38-7-41 15-15 21 0 0ZM0 0C7-21 35-27 38-7 41 15 15 21 0 0Z'/%3E%3Ccircle r='10' fill='%23d92b1a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#bfe0e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-32 -32 64 64'%3E%3Cpath d='M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z' fill='%23ffcb3d' stroke='%23c9680f' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z' fill='%23ffcb3d' stroke='%23ffcb3d' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <header>
-    <h1 aria-label="Cikrek"><span aria-hidden="true">c<span class="i">ı<svg class="pita pita-i" viewBox="-42 -28 84 50" aria-hidden="true"><g class="kiri"><path class="kain" d="M0 0C-7-21-35-27-38-7-41 15-15 21 0 0Z"/><path class="lipat" d="M-7-3Q-17-10-27-8M-7 2Q-17 6-26 4"/></g><g class="kanan"><path class="kain" d="M0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"/><path class="lipat" d="M7-3Q17-10 27-8M7 2Q17 6 26 4"/></g><circle class="simpul" r="9"/></svg></span>krek</span></h1>
+    <h1 aria-label="Cikrek"><span aria-hidden="true">c<span class="i">ı<svg class="ciki ciki-i" viewBox="-30 -30 60 60" aria-hidden="true"><g><path class="tepi" d="M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z"/><path class="tubuh" d="M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z"/><path class="kilap" d="M-9-9Q-5-13 0-14"/><path class="bumbu" d="M-7-6h.1M6-9h.1M9 4h.1M-2 8h.1M-10 5h.1"/></g></svg></span>krek</span></h1>
     <nav aria-label="Mode">
       <button class="aktif" data-tab="booth">Foto</button>
       <button data-tab="filter">Lensa</button>
       <button data-tab="game">Lari</button>
     </nav>
     <div class="warna" role="group" aria-label="Warna latar">
-      <button data-warna="pink" aria-label="Latar pink" title="Pink"></button>
-      <button data-warna="putih" aria-label="Latar putih" title="Putih"></button>
+      <button data-warna="biru" aria-label="Latar biru" title="Biru"></button>
+      <button data-warna="kuning" aria-label="Latar kuning" title="Kuning"></button>
       <button data-warna="netral" aria-label="Latar netral" title="Netral"></button>
     </div>
   </header>
@@ -52,7 +52,7 @@
       <div class="panggung">
         <canvas id="layar" width="1280" height="720"></canvas>
         <div id="menunggu">
-          <svg class="pita pita-tunggu" viewBox="-42 -28 84 50" aria-hidden="true"><g class="kiri"><path class="kain" d="M0 0C-7-21-35-27-38-7-41 15-15 21 0 0Z"/><path class="lipat" d="M-7-3Q-17-10-27-8M-7 2Q-17 6-26 4"/></g><g class="kanan"><path class="kain" d="M0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"/><path class="lipat" d="M7-3Q17-10 27-8M7 2Q17 6 26 4"/></g><circle class="simpul" r="9"/></svg>
+          <svg class="ciki ciki-tunggu" viewBox="-30 -30 60 60" aria-hidden="true"><g><path class="tepi" d="M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z"/><path class="tubuh" d="M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z"/><path class="kilap" d="M-9-9Q-5-13 0-14"/><path class="bumbu" d="M-7-6h.1M6-9h.1M9 4h.1M-2 8h.1M-10 5h.1"/></g></svg>
           <strong>Menyalakan kamera</strong>
           <span class="catatan">Klik Izinkan kalau browser meminta akses kamera.</span>
           <button id="ulang" type="button" hidden>Coba lagi</button>
@@ -64,7 +64,7 @@
       </div>
       <div class="kendali" data-untuk="booth filter">
         <label><input type="checkbox" id="strip"> Strip 4 foto</label>
-        <button id="jepret" aria-label="Jepret" disabled><svg class="pita" viewBox="-42 -28 84 50" aria-hidden="true"><g class="kiri"><path class="kain" d="M0 0C-7-21-35-27-38-7-41 15-15 21 0 0Z"/><path class="lipat" d="M-7-3Q-17-10-27-8M-7 2Q-17 6-26 4"/></g><g class="kanan"><path class="kain" d="M0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"/><path class="lipat" d="M7-3Q17-10 27-8M7 2Q17 6 26 4"/></g><circle class="simpul" r="9"/></svg><span aria-hidden="true">Jepret</span></button>
+        <button id="jepret" aria-label="Jepret" disabled><svg class="ciki ciki-jepret" viewBox="-30 -30 60 60" aria-hidden="true"><g><path class="tepi" d="M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z"/><path class="tubuh" d="M0.0 -20.0L6.8 -9.3L19.0 -6.2L10.9 3.6L11.8 16.2L0.0 11.5L-11.8 16.2L-10.9 3.6L-19.0 -6.2L-6.8 -9.3Z"/><path class="kilap" d="M-9-9Q-5-13 0-14"/><path class="bumbu" d="M-7-6h.1M6-9h.1M9 4h.1M-2 8h.1M-10 5h.1"/></g></svg><span aria-hidden="true">Jepret</span></button>
       </div>
     </div>
 
@@ -83,7 +83,7 @@
     <details>
       <summary>Cara pakai</summary>
       <dl data-untuk="booth">
-        <dt>Jepret</dt><dd>Klik pita, spasi, atau tahan telapak terbuka</dd>
+        <dt>Jepret</dt><dd>Klik bintang, spasi, atau tahan telapak terbuka</dd>
         <dt>Hati</dt><dd>Satukan dua tangan jadi bentuk hati</dd>
         <dt>Jempol</dt><dd>Satu jempol ke atas atau ke bawah</dd>
         <dt>Balon</dt><dd>Satu peace</dd>
@@ -118,8 +118,8 @@ if (location.protocol === "file:") addEventListener("DOMContentLoaded", () => {
 });
 </script>
 <script>
-(function(){var k="cikrek-latar",r=document.documentElement,w="pink";
-try{w=localStorage.getItem(k)||w}catch(e){}
+(function(){var k="cikrek-latar",r=document.documentElement,w="biru";
+try{var l=localStorage.getItem(k);if(["biru","kuning","netral"].indexOf(l)>=0)w=l}catch(e){}
 function pasang(x){r.dataset.warna=x;document.querySelectorAll(".warna button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.warna===x)});try{localStorage.setItem(k,x)}catch(e){}}
 pasang(w);
 document.querySelector(".warna").addEventListener("click",function(e){var b=e.target.closest("button");if(b)pasang(b.dataset.warna)});})();
