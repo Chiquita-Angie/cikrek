@@ -111,7 +111,6 @@ async function mulai() {
 
   // dimuat di sini supaya tab tetap jalan walau internet/CDN bermasalah
   const { GestureRecognizer, FaceLandmarker, ImageSegmenter, FilesetResolver } = await import(PAKET + "/vision_bundle.mjs");
-  document.fonts.load('400 40px "Bagel Fat One"').catch(() => {});
 
   const masuk = [0, 0];
   const lapor = i => n => { masuk[i] = n; judul.textContent = `Menyiapkan… ${((masuk[0] + masuk[1]) / 1048576).toFixed(1)} MB`; };

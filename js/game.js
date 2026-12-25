@@ -101,18 +101,18 @@ function lingkaran(x, atas, r, warna) {
 }
 
 function tulis(teks, x, atas, ukuran, rata = "center") {
-  ctx.font = `400 ${ukuran}px "Bagel Fat One", system-ui, sans-serif`;
+  ctx.font = `700 ${ukuran}px -apple-system, system-ui, sans-serif`;
   ctx.textAlign = rata;
   ctx.lineWidth = ukuran / 6;
-  ctx.strokeStyle = "#231A33";
+  ctx.strokeStyle = "#1d1d1f";
   ctx.strokeText(teks, x, atas);
-  ctx.fillStyle = "#FFF7E3";
+  ctx.fillStyle = "#ffffff";
   ctx.fillText(teks, x, atas);
 }
 
 function gambar() {
   const W = layar.width, H = layar.height, S = satuan(), tanah = H * 0.86;
-  ctx.fillStyle = "rgba(35, 26, 51, .5)";
+  ctx.fillStyle = "rgba(10, 10, 14, .45)";
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#FF9EBF";
   ctx.fillRect(0, tanah, W, H * 0.014);
@@ -121,7 +121,7 @@ function gambar() {
     const atas = tanah - r.h;
     if (r.sambal) {
       kotakBulat(r.x, atas + r.h * 0.25, r.w, r.h * 0.75, r.w * 0.2, "#E5321F");
-      kotakBulat(r.x + r.w * 0.25, atas, r.w * 0.5, r.h * 0.3, r.w * 0.1, "#FFF7E3");
+      kotakBulat(r.x + r.w * 0.25, atas, r.w * 0.5, r.h * 0.3, r.w * 0.1, "#ffffff");
     } else {
       kotakBulat(r.x, atas, r.w, r.h, r.w * 0.2, "#BDE6F2");
       kotakBulat(r.x + r.w * 0.15, atas + r.h * 0.15, r.w * 0.25, r.h * 0.4, r.w * 0.08, "#ffffff");

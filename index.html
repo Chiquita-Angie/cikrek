@@ -39,6 +39,25 @@
       <div id="kilat"></div>
       <div id="info">Memuat…</div>
     </div>
+
+    <div class="kendali" data-untuk="booth filter">
+      <div class="alat">
+        <label><input type="checkbox" id="strip"> Strip 4 foto</label>
+        <button id="jepret" aria-label="Jepret" title="Jepret" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.6 6H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.6L15 4zm3 5a4.2 4.2 0 1 1 0 8.4A4.2 4.2 0 0 1 12 9m0 1.9a2.3 2.3 0 1 0 0 4.600 2.3 2.3 0 0 0 0-4.600"/></svg>
+        </button>
+        <button id="efek" aria-expanded="false" aria-controls="panel">Efek</button>
+      </div>
+      <div id="panel" hidden>
+        <div id="aksesori" data-untuk="booth"></div>
+        <div id="reaksi" data-untuk="booth" role="group" aria-label="Reaksi"></div>
+        <div id="halaman" data-untuk="filter" hidden role="group" aria-label="Jenis filter">
+          <button data-halaman="warna" aria-pressed="true">Warna</button>
+          <button data-halaman="bentuk" aria-pressed="false">Bentuk</button>
+        </div>
+      </div>
+    </div>
+
     <div class="pemandu">
       <button class="chubby" type="button" aria-label="Minta petunjuk dari Chubby"></button>
       <p id="ucapan" aria-live="polite">Hai! Tunggu sebentar, aku siapin kameranya.</p>
@@ -46,19 +65,6 @@
     </div>
 
     <aside class="samping">
-      <div class="kendali" data-untuk="booth filter">
-        <div class="aksi">
-          <button id="jepret" disabled>Jepret</button>
-          <label><input type="checkbox" id="strip"> Strip 4 foto</label>
-        </div>
-        <div id="aksesori" data-untuk="booth"></div>
-        <div id="halaman" data-untuk="filter" hidden role="group" aria-label="Jenis filter">
-          <button data-halaman="warna" aria-pressed="true">Warna</button>
-          <button data-halaman="bentuk" aria-pressed="false">Bentuk</button>
-        </div>
-        <div id="reaksi" data-untuk="booth" role="group" aria-label="Reaksi"></div>
-      </div>
-
       <dl data-untuk="booth">
         <dt>Jepret</dt><dd>Tombol, spasi, atau tahan telapak terbuka</dd>
         <dt>Reaksi</dt><dd>Bentuk hati dengan dua tangan, jempol, peace (balon). Dua tangan: dua jempol (kembang api), dua jempol bawah (hujan), dua peace (confetti), dua 🤟 (laser)</dd>
@@ -97,6 +103,14 @@ try{w=localStorage.getItem(k)||w}catch(e){}
 function pasang(x){r.dataset.warna=x;document.querySelectorAll(".warna button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.warna===x)});try{localStorage.setItem(k,x)}catch(e){}}
 pasang(w);
 document.querySelector(".warna").addEventListener("click",function(e){var b=e.target.closest("button");if(b)pasang(b.dataset.warna)});})();
+</script>
+<script>
+document.getElementById("efek").addEventListener("click", function () {
+  var panel = document.getElementById("panel");
+  panel.hidden = !panel.hidden;
+  this.setAttribute("aria-expanded", !panel.hidden);
+  this.blur();
+});
 </script>
 <script type="module" src="js/app.js"></script>
 </body>

@@ -160,22 +160,6 @@ const spriteHati = () => sprite("hati", 320, 300, c => {
   volume(c, p, ["#ff9aa5", "#f5203a", "#82001a"], 320, 300);
 });
 
-const spriteCap = bawah => sprite("cap" + bawah, 300, 300, c => {
-  const bulat = new Path2D();
-  bulat.arc(150, 150, 142, 0, TAU);
-  volume(c, bulat, bawah ? ["#d9dcff", "#7c7fd6", "#35376e"] : ["#cfeaff", "#2f9bff", "#0a4aa8"], 300, 300);
-  c.save();
-  c.translate(150, 150);
-  c.scale(7.4, bawah ? -7.4 : 7.4);
-  c.translate(-12, -11);
-  c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 24; c.shadowOffsetY = 10;
-  const g = c.createLinearGradient(0, 2, 0, 22);
-  g.addColorStop(0, bawah ? "#d7d9ea" : "#ffffff"); g.addColorStop(1, bawah ? "#ffffff" : "#d5e6f7");
-  c.fillStyle = g;
-  c.fill(JEMPOL);
-  c.restore();
-});
-
 const spriteAwan = i => sprite("awan" + i, 600, 320, c => {
   for (let n = 0; n < 46; n++) {
     const a = acak(n + i * 60), b = acak(n + 17 + i * 60);
@@ -318,20 +302,63 @@ function sinar(t, W, H) {
   });
 }
 
-// lencana jempol: melompat keluar dari dekat tangan
-function cap(t, W, H, asal, bawah) {
-  const u = jepit(t * 5);
-  const pegas = 1 + Math.pow(1 - u, 2) * -1 + Math.sin(u * Math.PI) * 0.22;
-  const x = jepit(asal.x * 0.8 + 0.1) * W, y = Math.max(0.2, asal.y - 0.22) * H + (bawah ? 1 : -1) * t * H * 0.06;
+// kepalan dan lengkung pergelangan, digambar pada bidang 24 x 24
+const KEPALAN = new Path2D("M23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z");
+const LENGKUNG = new Path2D("M4.6 9.2C1.8 10 .4 12.4.4 15s1.400 5 4.200 5.800c-1.200-1.400-1.800-3.400-1.800-5.800s.6-4.400 1.800-5.800Z");
+
+// gelembung kaca bening: isi video di belakangnya sedikit diperbesar, tepinya berkilau tipis
+function gelembung(x, y, r) {
+  if (r < 1) return;
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = H * 0.04; ctx.shadowOffsetY = H * 0.015;
-  tempel(spriteCap(bawah), x, y, H * 0.27 * pegas, false, Math.sin(t * 22) * 0.12 * (1 - t));
+  ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = r * 0.35; ctx.shadowOffsetY = r * 0.1;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = "rgba(160,165,175,.22)"; ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.clip();
+  const sisi = r * 2 / 1.18;
+  ctx.drawImage(layar, x - sisi / 2, y - sisi / 2, sisi, sisi, x - r, y - r, r * 2, r * 2);
+  isi(ctx, "rgba(150,156,168,.24)", x - r, y - r, r * 2, r * 2);
+  isi(ctx, pendar(ctx, x, y, r, [[0, "rgba(255,255,255,.04)"], [0.72, "rgba(255,255,255,.1)"], [1, "rgba(255,255,255,.55)"]]), x - r, y - r, r * 2, r * 2);
   ctx.restore();
-  for (let i = 0; i < 7; i++) { // gelembung kecil yang mengikuti
-    const k = jepit(t * 2.2 - 0.1 - i * 0.04);
-    if (k <= 0 || k >= 1) continue;
-    tempel(spriteCap(bawah), x + Math.cos(i * 2.4) * H * 0.28 * k, y + Math.sin(i * 2.4) * H * 0.2 * k, H * 0.055 * (1 - k), false);
-  }
+
+  ctx.save();
+  const tepi = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+  tepi.addColorStop(0, "rgba(150,130,200,.95)"); tepi.addColorStop(0.5, "rgba(255,255,255,.75)"); tepi.addColorStop(1, "rgba(110,170,165,.95)");
+  ctx.strokeStyle = tepi;
+  ctx.lineWidth = Math.max(1, r * 0.028);
+  ctx.beginPath(); ctx.arc(x, y, r * 0.985, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.75)";
+  ctx.lineCap = "round";
+  ctx.lineWidth = r * 0.06;
+  ctx.beginPath(); ctx.arc(x, y, r * 0.84, -1.35, -0.45); ctx.stroke();
+  ctx.lineWidth = r * 0.03;
+  ctx.beginPath(); ctx.arc(x, y, r * 0.86, 2.05, 2.55); ctx.stroke();
+  ctx.restore();
+}
+
+// gelembung pikiran: dua gelembung kecil mengalir dari tangan ke gelembung besar
+function cap(t, W, H, asal, bawah) {
+  const sisi = asal.x > 0.55 ? -1 : 1; // muncul ke arah tengah layar
+  const ax = asal.x * W, ay = asal.y * H, R = H * 0.135;
+  const tx = Math.min(W - R * 1.1, Math.max(R * 1.1, ax + sisi * H * 0.4));
+  const ty = Math.min(H - R * 1.1, Math.max(R * 1.1, ay - H * 0.24)) + Math.sin(t * 14) * H * 0.008;
+  const muncul = awal => { const u = jepit((t - awal) * 7); return u && 1 + (u - 1) ** 3 * 2.7 + (u - 1) ** 2 * 1.7; };
+
+  for (const [jarakDari, besar, awal] of [[1.85, 0.2, 0], [1.3, 0.46, 0.035]])
+    gelembung(tx - sisi * R * jarakDari * 0.86, ty + R * jarakDari * 0.6, R * besar * muncul(awal));
+
+  const k = muncul(0.07);
+  if (!k) return;
+  gelembung(tx, ty, R * k);
+  ctx.save();
+  ctx.translate(tx, ty);
+  ctx.scale(-R * k / 17, (bawah ? -R : R) * k / 17); // ibu jari di kiri, lengkung di kanan
+  ctx.translate(-11.5, -11);
+  ctx.shadowColor = "rgba(255,255,255,.7)"; ctx.shadowBlur = R * 0.12;
+  ctx.fillStyle = "#fff";
+  ctx.fill(KEPALAN);
+  ctx.fill(LENGKUNG);
+  ctx.restore();
 }
 
 const EFEK = {
