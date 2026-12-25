@@ -111,7 +111,7 @@ dd { margin: 0; }
 
 /* Chubby pemandu */
 .pemandu { display: flex; align-items: center; gap: 16px; margin: 0 7px; }
-.chubby { flex: none; width: 112px; padding: 0; transform: rotate(-3deg); }
+.chubby { flex: none; width: 112px; padding: 0; transform-origin: 50% 100%; animation: goyang 3s ease-in-out infinite; }
 .chubby svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* garis tinta + tepi krem, seperti stiker pada kemasan */
 .chubby [data-p=rig] { filter: drop-shadow(2px 0 0 var(--tinta)) drop-shadow(-2px 0 0 var(--tinta)) drop-shadow(0 2px 0 var(--tinta)) drop-shadow(0 -2px 0 var(--tinta)); }
@@ -124,7 +124,11 @@ dd { margin: 0; }
 .chubby [data-p=armR] { transform-box: view-box; transform-origin: 162px 190px; }
 .chubby[data-mood=happy] [data-p=armR] { animation: dadah .5s ease-in-out infinite alternate; }
 .chubby[data-mood=happy] svg { animation: lompat .5s ease-in-out infinite alternate; }
+.chubby.lompat svg { animation: lompat .25s ease-out 2 alternate; }
+.chubby.dadah [data-p=armR] { animation: dadah .4s ease-in-out 4 alternate; }
+.chubby.kedip .eyes-open { transform-box: fill-box; transform-origin: center; transform: scaleY(.1); }
+@keyframes goyang { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg) translateY(-5px); } }
 @keyframes dadah { from { transform: rotate(-80deg); } to { transform: rotate(-125deg); } }
-@keyframes lompat { to { transform: translateY(-6px); } }
+@keyframes lompat { to { transform: translateY(-14px); } }
 @media (max-width: 560px) { .chubby { width: 80px; } .pemandu { gap: 12px; } #ucapan { font-size: .95rem; } }
-@media (prefers-reduced-motion: reduce) { .chubby * , .chubby svg { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .chubby, .chubby * { animation: none !important; } }

@@ -6,7 +6,8 @@ import { prosesBooth } from "./booth.js";
 import { jepret } from "./jepret.js";
 import "./pemandu.js";
 import { frameBaru } from "./efek.js";
-import { REAKSI, picu, cekReaksi, gambarReaksi } from "./reaksi.js";
+import { REAKSI, picu, cekReaksi, butuhOrang, reaksiBelakang, reaksiDepan } from "./reaksi.js";
+import { siapkanPemisah, potongOrang } from "./orang.js";
 
 const PAKET = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
@@ -109,7 +110,7 @@ async function mulai() {
   catatan.textContent = "Mengunduh pendeteksi tangan dan wajah. Pertama kali agak lama.";
 
   // dimuat di sini supaya tab tetap jalan walau internet/CDN bermasalah
-  const { GestureRecognizer, FaceLandmarker, FilesetResolver } = await import(PAKET + "/vision_bundle.mjs");
+  const { GestureRecognizer, FaceLandmarker, ImageSegmenter, FilesetResolver } = await import(PAKET + "/vision_bundle.mjs");
   document.fonts.load('400 40px "Bagel Fat One"').catch(() => {});
 
   const masuk = [0, 0];
@@ -119,6 +120,7 @@ async function mulai() {
   ]);
   const pengenal = await buatModel(GestureRecognizer, vision, dataTangan, { numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6 });
   const titikMuka = await buatModel(FaceLandmarker, vision, dataMuka, { numFaces: 3 });
+  await siapkanPemisah(ImageSegmenter, vision);
 
   let terakhir = -1, ke = 0, tangan = null, wajah = [], errorBeruntun = 0;
   function satuFrame() {
@@ -145,10 +147,11 @@ async function mulai() {
     if (app.tab === "game") prosesGame(tangan, wajah[0], now);
     else if (app.tab === "filter") prosesBingkai(tangan, now);
     else {
+      reaksiBelakang(now, butuhOrang() ? potongOrang(video, now) : null);
       prosesBooth(wajah, now);
       cekReaksi(tangan, now);
       cekTelapak(tangan, now);
-      gambarReaksi(now);
+      reaksiDepan(now);
     }
     if (!menunggu.hidden && ulang.hidden) {
       menunggu.hidden = true;

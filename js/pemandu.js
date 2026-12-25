@@ -14,7 +14,16 @@ const PETUNJUK = {
 let urutan = 0, ganti = 0, tabLama = "", senangSampai = 0;
 
 export const senang = () => { senangSampai = performance.now() + 2500; };
-chubby.addEventListener("click", () => { urutan++; ganti = performance.now() + 5000; chubby.blur(); });
+// mainkan satu gerakan singkat lalu kembali diam
+function gerak(nama, lama) {
+  chubby.classList.remove(nama);
+  void chubby.offsetWidth; // ulang dari awal
+  chubby.classList.add(nama);
+  setTimeout(() => chubby.classList.remove(nama), lama);
+}
+setInterval(() => gerak("kedip", 180), 3200);
+setInterval(() => gerak("dadah", 1600), 7000);
+chubby.addEventListener("click", () => { urutan++; ganti = performance.now() + 5000; chubby.blur(); gerak("dadah", 1600); });
 
 function pikirkan() {
   const now = performance.now();
@@ -28,7 +37,7 @@ function pikirkan() {
   else if (app.motret) teks = "Siap-siap… senyum!";
   else if (now < senangSampai) teks = "Cakep! Klik fotonya di bawah buat simpan.";
 
-  if (ucapan.textContent !== teks) ucapan.textContent = teks;
+  if (ucapan.textContent !== teks) { ucapan.textContent = teks; gerak("lompat", 500); }
   chubby.dataset.mood = app.motret || now < senangSampai ? "happy" : "";
 }
 

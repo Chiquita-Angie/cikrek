@@ -1,13 +1,14 @@
-// Efek reaksi ala panggilan video: dipicu gerakan tangan atau tombol.
+// Efek reaksi ala FaceTime: berlapis, sebagian lewat di belakang orang, ruangan ikut meredup.
 // Digambar di kanvas, jadi ikut masuk ke foto.
 import { layar, ctx, jarak } from "./kanvas.js";
 
-const LAMA = 3500;
+const LAMA = 4200;
 const TAU = 2 * Math.PI;
-let aktif = []; // { nama, mulai }
+let aktif = []; // { nama, mulai, asal }
 
 // angka acak yang tetap untuk tiap nomor, supaya partikel tidak loncat-loncat
 const acak = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const jepit = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
 /* ---------- bentuk dasar (ukuran r, berpusat di x,y) ---------- */
 // gradasi supaya bendanya terlihat bulat dan mengkilap
@@ -93,97 +94,272 @@ function corong(c, x, y, r, warna) {
   }
 }
 
-/* ---------- animasi (t berjalan 0 sampai 1) ---------- */
-const WARNA = ["#E5321F", "#FF9EBF", "#f7b32b", "#3f9ddb", "#57b86b", "#9b6bd6"];
+/* ---------- gambar benda 3D, dibuat sekali lalu dipakai berulang ---------- */
+const simpanan = {};
+function sprite(kunci, lebar, tinggi, gambar) {
+  if (simpanan[kunci]) return simpanan[kunci];
+  const c = document.createElement("canvas");
+  c.width = lebar; c.height = tinggi;
+  gambar(c.getContext("2d"));
+  // versi buram untuk benda yang jauh atau terlalu dekat: dikecilkan dan dibesarkan bertahap
+  const ubahUkuran = (sumber, w, h) => {
+    const k = document.createElement("canvas");
+    k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h));
+    k.getContext("2d").drawImage(sumber, 0, 0, k.width, k.height);
+    return k;
+  };
+  let buram = c;
+  for (const bagi of [2, 4, 7]) buram = ubahUkuran(buram, lebar / bagi, tinggi / bagi);
+  for (const bagi of [4, 2, 1]) buram = ubahUkuran(buram, lebar / bagi, tinggi / bagi);
+  return simpanan[kunci] = { tajam: c, buram };
+}
 
-const EFEK = {
-  hati(t, W, H) {
-    for (let i = 0; i < 26; i++) {
-      const u = t * 1.5 - acak(i) * 0.5;
-      if (u < 0 || u > 1) continue;
-      hati(ctx, W * acak(i + 1) + Math.sin(u * 9 + i) * H * 0.03, H * (1.1 - u * 1.3), H * (0.025 + acak(i + 2) * 0.05), i % 3 ? "#E5321F" : "#ff6f9f", true);
-    }
-  },
-  jempol: (t, W, H) => cap(t, W, H, false),
-  jempolBawah: (t, W, H) => cap(t, W, H, true),
-  balon(t, W, H) {
-    for (let i = 0; i < 14; i++) {
-      const u = t * 1.4 - acak(i) * 0.4;
-      if (u < 0) continue;
-      balon(ctx, W * (0.05 + acak(i + 3) * 0.9) + Math.sin(u * 6 + i) * H * 0.02, H * (1.25 - u * 1.7), H * (0.06 + acak(i + 4) * 0.04), WARNA[i % WARNA.length]);
-    }
-  },
-  hujan(t, W, H) {
-    ctx.fillStyle = "rgba(20,30,55,.35)";
-    ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < 6; i++) awan(ctx, W * (i / 5), H * (0.04 + acak(i) * 0.05), H * 0.13, "#8792a8");
-    ctx.strokeStyle = "rgba(190,220,255,.85)";
-    ctx.lineWidth = H * 0.004;
-    ctx.beginPath();
-    for (let i = 0; i < 140; i++) {
-      const x = W * acak(i), y = H * ((acak(i + 200) + t * 5) % 1);
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - H * 0.012, y + H * 0.05);
-    }
-    ctx.stroke();
-  },
-  confetti(t, W, H) {
-    for (let i = 0; i < 160; i++) {
-      const y = H * (t * (1.3 + acak(i)) - acak(i + 50) * 0.6);
-      if (y < 0) continue;
+// gradasi melingkar: [posisi, warna]
+function pendar(c, x, y, r, warna) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  warna.forEach(([p, w]) => g.addColorStop(p, w));
+  return g;
+}
+const isi = (c, gaya, x, y, w, h) => { c.fillStyle = gaya; c.fillRect(x, y, w, h); };
+
+// beri volume pada bentuk: terang di kiri atas, gelap di tepi, pantulan tipis di bawah, kilap
+function volume(c, path, [muda, warna, tua], w, h) {
+  c.save();
+  const g = c.createRadialGradient(w * 0.36, h * 0.28, w * 0.02, w * 0.5, h * 0.45, w * 0.62);
+  g.addColorStop(0, muda); g.addColorStop(0.45, warna); g.addColorStop(1, tua);
+  c.fillStyle = g;
+  c.fill(path);
+  c.clip(path);
+  isi(c, pendar(c, w * 0.68, h * 0.74, w * 0.3, [[0, "rgba(255,255,255,.35)"], [1, "rgba(255,255,255,0)"]]), 0, 0, w, h);
+  c.translate(w * 0.34, h * 0.25);
+  c.rotate(-0.6);
+  c.scale(1, 1.8);
+  isi(c, pendar(c, 0, 0, w * 0.11, [[0, "rgba(255,255,255,.95)"], [0.5, "rgba(255,255,255,.45)"], [1, "rgba(255,255,255,0)"]]), -w, -w, w * 2, w * 2);
+  c.restore();
+}
+
+const WARNA_BALON = [
+  ["#ffb3b8", "#f0303f", "#8e0716"], ["#ffe6a3", "#ffb11f", "#a85c00"], ["#b9e2ff", "#2d8cf0", "#0b3f8a"],
+  ["#c6f5c9", "#34c759", "#11662a"], ["#e6c9ff", "#a455e8", "#511a86"], ["#ffd0e4", "#ff5fa2", "#a3134f"]
+];
+
+const spriteBalon = i => sprite("balon" + i, 300, 520, c => {
+  c.strokeStyle = "rgba(255,255,255,.75)";
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.moveTo(150, 345); c.bezierCurveTo(115, 395, 185, 440, 145, 515);
+  c.stroke();
+  const p = new Path2D("M150 8C232 8 290 70 290 150c0 92-86 168-140 186C96 318 10 242 10 150 10 70 68 8 150 8Z");
+  volume(c, p, WARNA_BALON[i], 300, 340);
+  c.fillStyle = WARNA_BALON[i][2];
+  c.beginPath(); c.moveTo(150, 328); c.lineTo(134, 354); c.lineTo(166, 354); c.fill();
+});
+
+const spriteHati = () => sprite("hati", 320, 300, c => {
+  const p = new Path2D("M160 288C60 222 8 164 8 98 8 46 46 12 92 12c32 0 56 18 68 42 12-24 36-42 68-42 46 0 84 34 84 86 0 66-52 124-152 190Z");
+  volume(c, p, ["#ff9aa5", "#f5203a", "#82001a"], 320, 300);
+});
+
+const spriteCap = bawah => sprite("cap" + bawah, 300, 300, c => {
+  const bulat = new Path2D();
+  bulat.arc(150, 150, 142, 0, TAU);
+  volume(c, bulat, bawah ? ["#d9dcff", "#7c7fd6", "#35376e"] : ["#cfeaff", "#2f9bff", "#0a4aa8"], 300, 300);
+  c.save();
+  c.translate(150, 150);
+  c.scale(7.4, bawah ? -7.4 : 7.4);
+  c.translate(-12, -11);
+  c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 24; c.shadowOffsetY = 10;
+  const g = c.createLinearGradient(0, 2, 0, 22);
+  g.addColorStop(0, bawah ? "#d7d9ea" : "#ffffff"); g.addColorStop(1, bawah ? "#ffffff" : "#d5e6f7");
+  c.fillStyle = g;
+  c.fill(JEMPOL);
+  c.restore();
+});
+
+const spriteAwan = i => sprite("awan" + i, 600, 320, c => {
+  for (let n = 0; n < 46; n++) {
+    const a = acak(n + i * 60), b = acak(n + 17 + i * 60);
+    const x = 100 + a * 400, y = 110 + b * 90 - Math.sin(a * Math.PI) * 40, r = 55 + acak(n + 5) * 50;
+    const terang = Math.round(150 - b * 90);
+    isi(c, pendar(c, x, y, r, [[0, `rgba(${terang},${terang + 6},${terang + 24},.95)`], [0.6, `rgba(${terang - 20},${terang - 14},${terang + 8},.7)`], [1, "rgba(60,66,90,0)"]]), x - r, y - r, r * 2, r * 2);
+  }
+});
+
+const spriteCahaya = warna => sprite("cahaya" + warna, 80, 80, c =>
+  isi(c, pendar(c, 40, 40, 40, [[0, "#fff"], [0.18, warna], [1, "rgba(0,0,0,0)"]]), 0, 0, 80, 80));
+
+// gambar sprite berpusat di (x,y) dengan lebar tertentu
+function tempel(s, x, y, lebar, buram, putar = 0) {
+  const gbr = buram ? s.buram : s.tajam, tinggi = lebar * gbr.height / gbr.width;
+  ctx.save();
+  ctx.translate(x, y);
+  if (putar) ctx.rotate(putar);
+  ctx.drawImage(gbr, -lebar / 2, -tinggi / 2, lebar, tinggi);
+  ctx.restore();
+}
+
+function redupkan(W, H, warna, kuat) {
+  ctx.save();
+  ctx.globalAlpha *= kuat;
+  isi(ctx, warna, 0, 0, W, H);
+  ctx.restore();
+}
+
+/* ---------- animasi: tiap efek punya lapisan belakang dan depan (t dari 0 sampai 1) ---------- */
+const WARNA = ["#ff3b30", "#ff9500", "#ffd60a", "#34c759", "#32ade6", "#af52de", "#ff2d92"];
+
+// benda yang melayang naik dengan kedalaman: z kecil = jauh (di belakang), z besar = dekat kamera
+function naik(t, W, H, depan, jumlah, gambar) {
+  for (let i = 0; i < jumlah; i++) {
+    const z = i < jumlah * 0.7 ? 0.35 + acak(i + 30) * 0.65 : 1.05 + acak(i + 30) * 0.9;
+    if ((z > 1.05) !== depan) continue;
+    const u = (t - acak(i) * 0.3) / 0.7;
+    if (u < 0) continue;
+    const goyang = Math.sin(u * 5 + i * 2) * H * 0.025 * z;
+    gambar(i, z, W * ((i * 0.618 + acak(i + 3) * 0.12) % 1) + goyang, H * 1.25 - u * H * (1.2 + z * 0.55), Math.sin(u * 4 + i) * 0.14);
+  }
+}
+const buramkah = z => z < 0.55 || z > 1.65;
+
+const balonan = depan => (t, W, H) => naik(t, W, H, depan, 22, (i, z, x, y, miring) =>
+  tempel(spriteBalon(i % WARNA_BALON.length), x, y, H * 0.19 * z, buramkah(z), miring));
+
+const hatian = depan => (t, W, H, asal) => naik(t, W, H, depan, 26, (i, z, x, y, miring) => {
+  // menyebar keluar dari tangan
+  const u = jepit((t - acak(i) * 0.3) * 2.2), lepas = 1 - (1 - u) * (1 - u);
+  const awalX = asal.x * W, awalY = asal.y * H;
+  tempel(spriteHati(), awalX + (x - awalX) * lepas, awalY + (y - H * 0.35 - awalY) * lepas, H * 0.12 * z * lepas, buramkah(z), miring * 2);
+});
+
+function confetti(depan) {
+  return (t, W, H) => {
+    for (let i = depan ? 0 : 1; i < 420; i += 1) {
+      if ((i % 4 === 0) !== depan) continue;
+      const z = depan ? 1 + acak(i + 8) * 0.9 : 0.4 + acak(i + 8) * 0.6;
+      const u = t * (0.85 + acak(i) * 0.8) * (0.6 + z * 0.4) - acak(i + 50) * 0.35;
+      if (u < 0 || u > 1.3) continue;
+      const balik = Math.cos(t * (16 + acak(i + 2) * 14) + i);
+      const w = H * 0.018 * z, h = H * 0.011 * z * Math.abs(balik) + 1;
       ctx.save();
-      ctx.translate(W * acak(i + 100) + Math.sin(t * 12 + i) * H * 0.02, y);
-      ctx.rotate(t * 14 + i);
+      ctx.translate(W * acak(i + 100) + Math.sin(t * 9 + i) * H * 0.04, H * (u * 1.15 - 0.08));
+      ctx.rotate(t * 7 * (acak(i + 4) - 0.5) * 3 + i);
       ctx.fillStyle = WARNA[i % WARNA.length];
-      ctx.fillRect(-H * 0.008, -H * 0.004, H * 0.016, H * 0.008 * Math.abs(Math.cos(t * 20 + i)) + 1);
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      // sisi yang menghadap cahaya lebih terang, sisi belakang lebih gelap
+      ctx.fillStyle = balik > 0 ? `rgba(255,255,255,${balik * 0.5})` : `rgba(0,0,0,${-balik * 0.35})`;
+      ctx.fillRect(-w / 2, -h / 2, w, h);
       ctx.restore();
     }
-  },
-  laser(t, W, H) {
-    ctx.fillStyle = "rgba(10,5,30,.45)";
-    ctx.fillRect(0, 0, W, H);
+  };
+}
+
+function hujanTetes(t, H, W, jumlah, panjang, tebal, alfa, benih) {
+  ctx.strokeStyle = `rgba(200,220,255,${alfa})`;
+  ctx.lineWidth = H * tebal;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let i = 0; i < jumlah; i++) {
+    const y = ((acak(i + benih) + t * (5 + acak(i) * 2)) % 1.2 - 0.1) * H, x = acak(i + benih + 300) * W * 1.15 - y * 0.12;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - H * panjang * 0.12, y + H * panjang);
+  }
+  ctx.stroke();
+}
+const kilatPetir = t => Math.max(0, 1 - Math.abs(t - 0.34) * 30) + Math.max(0, 1 - Math.abs(t - 0.66) * 22) * 0.7;
+
+function kembang(t, W, H) {
+  ctx.globalCompositeOperation = "lighter";
+  for (let n = 0; n < 7; n++) {
+    const u = (t - n * 0.11) / 0.42;
+    if (u < 0 || u > 1) continue;
+    const cx = W * (0.12 + ((n * 0.618) % 1) * 0.76), cy = H * (0.14 + acak(n + 7) * 0.34);
+    const warna = WARNA[(n * 3) % WARNA.length], sebar = H * (0.26 + acak(n) * 0.14);
+    // langit ikut terang saat meledak
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.lineWidth = H * 0.006;
-    for (let i = 0; i < 14; i++) {
-      const x = i % 2 ? W : 0, a = Math.sin(t * 9 + i * 1.7) * 0.7 + 0.15;
-      ctx.strokeStyle = `hsl(${(i * 47 + t * 500) % 360} 100% 60%)`;
-      ctx.beginPath();
-      ctx.moveTo(x, H * 0.1);
-      ctx.lineTo(x + (i % 2 ? -1 : 1) * Math.cos(a) * W * 1.5, H * 0.1 + Math.sin(a) * W * 1.5);
-      ctx.stroke();
-    }
+    ctx.globalAlpha *= (1 - u) * 0.45;
+    isi(ctx, pendar(ctx, cx, cy, sebar * 2.2, [[0, warna], [1, "rgba(0,0,0,0)"]]), 0, 0, W, H);
     ctx.restore();
-  },
-  kembangApi(t, W, H) {
-    ctx.fillStyle = "rgba(10,10,35,.45)";
-    ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < 9; i++) {
-      const u = (t - i * 0.08) / 0.32;
-      if (u < 0 || u > 1) continue;
-      ctx.save();
-      ctx.globalAlpha *= 1 - u * u;
-      pecahan(ctx, W * (0.1 + acak(i) * 0.8), H * (0.1 + acak(i + 7) * 0.45), H * 0.22 * Math.sqrt(u), WARNA[i % WARNA.length], 22, 0.55);
-      ctx.restore();
+    const s = spriteCahaya(warna);
+    for (let i = 0; i < 90; i++) {
+      const a = acak(i + n * 91) * TAU, v = 0.35 + Math.sqrt(acak(i + n * 33)) * 0.65;
+      for (let ekor = 0; ekor < 4; ekor++) {
+        const k = Math.max(0, u - ekor * 0.035), jauh = (1 - Math.pow(1 - k, 3)) * sebar * v;
+        ctx.save();
+        ctx.globalAlpha *= (1 - u * u) * (1 - ekor * 0.24) * (u > 0.6 && (i + Math.floor(u * 40)) % 3 === 0 ? 0.3 : 1);
+        tempel(s, cx + Math.cos(a) * jauh, cy + Math.sin(a) * jauh + k * k * H * 0.12, H * 0.022 * (1 - ekor * 0.18), false);
+        ctx.restore();
+      }
     }
   }
-};
-
-// lencana jempol yang muncul membesar di atas
-function cap(t, W, H, bawah) {
-  const skala = Math.min(1, t * 6) * (1 + Math.sin(Math.min(1, t * 3) * Math.PI) * 0.25);
-  const x = W * 0.78, y = H * (bawah ? 0.3 + t * 0.08 : 0.34 - t * 0.08), r = H * 0.14 * skala;
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.35)";
-  ctx.shadowBlur = r * 0.4;
-  ctx.shadowOffsetY = r * 0.15;
-  ctx.fillStyle = kilap(ctx, x, y, r * 1.35, "#FFF1D0");
-  ctx.beginPath();
-  ctx.arc(x, y, r * 1.35, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-  jempol(ctx, x, y, r * 0.85, bawah ? "#5b4f6e" : "#E5321F", bawah);
 }
+
+function sinar(t, W, H) {
+  redupkan(W, H, "#05020f", 0.72);
+  ctx.globalCompositeOperation = "lighter";
+  const sumber = [[W * 0.04, H * 0.06], [W * 0.96, H * 0.06], [W * 0.5, -H * 0.1]];
+  sumber.forEach(([x, y], n) => {
+    const warna = `hsl(${(t * 420 + n * 120) % 360} 100% 60%)`;
+    const arah = Math.atan2(H * 0.7 - y, W / 2 - x);
+    for (let i = 0; i < 6; i++) {
+      const a = arah + (i - 2.5) * (0.13 + 0.09 * Math.sin(t * 13 + n)) + Math.sin(t * 8 + n * 2) * 0.35;
+      for (const [tebal, alfa, c] of [[0.05, 0.1, warna], [0.016, 0.3, warna], [0.004, 0.95, "#fff"]]) {
+        ctx.save();
+        ctx.globalAlpha *= alfa;
+        ctx.strokeStyle = c;
+        ctx.lineWidth = H * tebal;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(a) * W * 1.4, y + Math.sin(a) * W * 1.4);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    tempel(spriteCahaya(warna), x, y, H * 0.22, false);
+  });
+}
+
+// lencana jempol: melompat keluar dari dekat tangan
+function cap(t, W, H, asal, bawah) {
+  const u = jepit(t * 5);
+  const pegas = 1 + Math.pow(1 - u, 2) * -1 + Math.sin(u * Math.PI) * 0.22;
+  const x = jepit(asal.x * 0.8 + 0.1) * W, y = Math.max(0.2, asal.y - 0.22) * H + (bawah ? 1 : -1) * t * H * 0.06;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = H * 0.04; ctx.shadowOffsetY = H * 0.015;
+  tempel(spriteCap(bawah), x, y, H * 0.27 * pegas, false, Math.sin(t * 22) * 0.12 * (1 - t));
+  ctx.restore();
+  for (let i = 0; i < 7; i++) { // gelembung kecil yang mengikuti
+    const k = jepit(t * 2.2 - 0.1 - i * 0.04);
+    if (k <= 0 || k >= 1) continue;
+    tempel(spriteCap(bawah), x + Math.cos(i * 2.4) * H * 0.28 * k, y + Math.sin(i * 2.4) * H * 0.2 * k, H * 0.055 * (1 - k), false);
+  }
+}
+
+const EFEK = {
+  hati: {
+    belakang(t, W, H, asal) { redupkan(W, H, "#3a0414", 0.28); hatian(false)(t, W, H, asal); },
+    depan: hatian(true)
+  },
+  jempol: { depan: (t, W, H, asal) => cap(t, W, H, asal, false) },
+  jempolBawah: { depan: (t, W, H, asal) => cap(t, W, H, asal, true) },
+  balon: { belakang: balonan(false), depan: balonan(true) },
+  hujan: {
+    belakang(t, W, H) {
+      redupkan(W, H, "#0b1430", 0.62);
+      for (let i = 0; i < 7; i++) tempel(spriteAwan(i % 3), W * (i / 6) + Math.sin(t * 3 + i) * H * 0.03, H * (0.08 + acak(i) * 0.08), H * (0.75 + acak(i + 2) * 0.3), false);
+      hujanTetes(t, H, W, 260, 0.045, 0.0018, 0.4, 11);
+      redupkan(W, H, "#dbe6ff", kilatPetir(t) * 0.55);
+    },
+    depan(t, W, H) {
+      hujanTetes(t, H, W, 90, 0.09, 0.004, 0.55, 77);
+      redupkan(W, H, "#dbe6ff", kilatPetir(t) * 0.18);
+    }
+  },
+  confetti: { belakang: confetti(false), depan: confetti(true) },
+  laser: { belakang: sinar, depan: (t, W, H) => redupkan(W, H, `hsl(${(t * 420) % 360} 100% 55%)`, 0.1) },
+  kembangApi: {
+    belakang(t, W, H) { redupkan(W, H, "#04041a", 0.68); kembang(t, W, H); }
+  }
+};
 
 export const REAKSI = [
   { id: "hati", nama: "Hati", ikon: (c, r) => hati(c, 0, 0, r, "currentColor") },
@@ -196,21 +372,32 @@ export const REAKSI = [
   { id: "kembangApi", nama: "Kembang api", ikon: (c, r) => { pecahan(c, -r * 0.3, -r * 0.3, r * 0.65, c.fillStyle, 8, 0.4); pecahan(c, r * 0.45, r * 0.45, r * 0.5, c.fillStyle, 8, 0.4); } }
 ];
 
-export function picu(nama) {
+export function picu(nama, asal = { x: 0.5, y: 0.6 }) {
   if (aktif.some(a => a.nama === nama)) return;
-  aktif.push({ nama, mulai: performance.now() });
+  aktif.push({ nama, asal, mulai: performance.now() });
 }
 
-export function gambarReaksi(now) {
-  aktif = aktif.filter(a => now - a.mulai < LAMA);
-  for (const { nama, mulai } of aktif) {
+export const butuhOrang = () => aktif.some(a => EFEK[a.nama].belakang);
+
+function lapisan(mana, now) {
+  for (const { nama, mulai, asal } of aktif) {
     const t = Math.max(0, now - mulai) / LAMA;
+    if (!EFEK[nama][mana] || t >= 1) continue;
     ctx.save();
-    ctx.globalAlpha = Math.min(1, t * 9 + 0.05, (1 - t) * 5); // muncul dan hilang perlahan
-    EFEK[nama](t, layar.width, layar.height);
+    ctx.globalAlpha = Math.min(1, t * 8 + 0.05, (1 - t) * 4); // muncul dan hilang perlahan
+    EFEK[nama][mana](t, layar.width, layar.height, asal);
     ctx.restore();
   }
 }
+
+// dipanggil setelah frame kamera digambar, sebelum aksesori. `orang` = potongan orangnya, boleh null
+export function reaksiBelakang(now, orang) {
+  aktif = aktif.filter(a => now - a.mulai < LAMA);
+  if (!butuhOrang()) return;
+  lapisan("belakang", now);
+  if (orang) ctx.drawImage(orang, 0, 0, layar.width, layar.height);
+}
+export const reaksiDepan = now => lapisan("depan", now);
 
 // tebak reaksi dari bentuk tangan
 function bacaGestur({ landmarks, gestures }) {
@@ -237,5 +424,10 @@ let calon = "", sejak = 0, sudah = false;
 export function cekReaksi(hasil, now) {
   const g = bacaGestur(hasil);
   if (g !== calon) { calon = g; sejak = now; sudah = false; }
-  if (g && !sudah && now - sejak > 700) { picu(g); sudah = true; }
+  if (g && !sudah && now - sejak > 500) {
+    // efek muncul dari posisi tangan
+    const t = hasil.landmarks.map(lm => lm[9]);
+    picu(g, { x: 1 - t.reduce((a, p) => a + p.x, 0) / t.length, y: t.reduce((a, p) => a + p.y, 0) / t.length });
+    sudah = true;
+  }
 }
