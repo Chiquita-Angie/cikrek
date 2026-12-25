@@ -14,7 +14,7 @@ const PETUNJUK = {
 
 let urutan = 0, ganti = 0, tabLama = "", senangSampai = 0;
 
-export const senang = () => { senangSampai = performance.now() + 2500; sorak(2.5); };
+export const senang = () => { senangSampai = performance.now() + 2500; sorak(2.5); pikirkan(); };
 // celetukan Chubby saat disentuh, mengalahkan petunjuk sebentar
 let celetuk = "", celetukSampai = 0;
 addEventListener("chubby-bilang", e => { celetuk = e.detail; celetukSampai = performance.now() + 2200; pikirkan(); });
