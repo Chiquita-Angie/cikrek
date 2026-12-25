@@ -2,6 +2,7 @@
 const SIMPANAN = "cikrek-model-1";
 const AWALAN = [
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/",
   "https://storage.googleapis.com/mediapipe-models/"
 ];
 

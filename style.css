@@ -90,9 +90,9 @@ input { accent-color: var(--rok); width: 17px; height: 17px; margin: 0 5px 0 0; 
 .rak { grid-column: 1; grid-row: 1; align-self: start; display: grid; gap: 16px; }
 .rak h2 { margin-bottom: 7px; }
 #aksesori, #reaksi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#aksesori button, #reaksi button { display: grid; place-items: center; height: 54px; border-radius: 16px; background: var(--kain); }
+#aksesori button, #reaksi button { display: grid; place-items: center; height: 50px; border-radius: 16px; background: var(--kain); }
 #reaksi button { height: 48px; }
-#aksesori canvas { width: 50px; height: 50px; }
+#aksesori img { width: 44px; height: 44px; object-fit: contain; }
 #reaksi canvas { width: 34px; height: 34px; }
 #aksesori button:hover, #reaksi button:hover { transform: translateY(-3px) rotate(-2deg); }
 #aksesori button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--rok); }

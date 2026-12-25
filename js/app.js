@@ -2,7 +2,8 @@
 import { layar, ctx, info, bersih, bctx, app } from "./kanvas.js";
 import { prosesBingkai } from "./bingkai.js";
 import { prosesGame } from "./game.js";
-import { prosesBooth } from "./booth.js";
+import { prosesBooth, pakaiAksesori } from "./booth.js";
+import { siapkan3D, panaskan3D } from "./muka3d.js";
 import { jepret } from "./jepret.js";
 import "./pemandu.js";
 import { frameBaru } from "./efek.js";
@@ -10,6 +11,7 @@ import { REAKSI, picu, cekReaksi, butuhOrang, reaksiBelakang, reaksiDepan } from
 import { siapkanPemisah, potongOrang } from "./orang.js";
 
 const PAKET = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const PAKET_3D = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 const MODEL_TITIK = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 const video = document.getElementById("video");
@@ -111,6 +113,7 @@ async function mulai() {
   // dimuat di sini supaya tab tetap jalan walau internet/CDN bermasalah
   const { GestureRecognizer, FaceLandmarker, ImageSegmenter, FilesetResolver } = await import(PAKET + "/vision_bundle.mjs");
 
+  const tigaD = import(PAKET_3D).catch(e => { console.warn("Aksesori 3D tidak tersedia", e); });
   const masuk = [0, 0];
   const lapor = i => n => { masuk[i] = n; judul.textContent = `Menyiapkan… ${((masuk[0] + masuk[1]) / 1048576).toFixed(1)} MB`; };
   const [dataTangan, dataMuka, vision] = await Promise.all([
@@ -120,12 +123,16 @@ async function mulai() {
   const titikMuka = await buatModel(FaceLandmarker, vision, dataMuka, { numFaces: 3 });
   await siapkanPemisah(ImageSegmenter, vision);
 
+  // tanpa WebGL, foto tetap jalan dan hanya aksesorinya yang tidak ada
+  const THREE = await tigaD;
+  if (THREE) try { siapkan3D(THREE, FaceLandmarker.FACE_LANDMARKS_TESSELATION); } catch (e) { console.warn("Aksesori 3D tidak tersedia", e); }
+
   // pemanasan selagi layar tunggu masih tampil: panggilan pertama tiap model lambat
   judul.textContent = "Sebentar lagi…";
   await new Promise(r => setTimeout(r, 50));
   bersih.width = video.videoWidth || 1280;
   bersih.height = video.videoHeight || 720;
-  for (const panaskan of [() => titikMuka.detectForVideo(video, performance.now()), () => potongOrang(video, performance.now())])
+  for (const panaskan of [() => titikMuka.detectForVideo(video, performance.now()), () => potongOrang(video, performance.now()), () => THREE && panaskan3D()])
     try { panaskan(); } catch (e) { console.warn("Pemanasan dilewati", e); }
 
   let terakhir = -1, ke = 0, tangan = null, wajah = [], errorBeruntun = 0;
@@ -138,16 +145,18 @@ async function mulai() {
       layar.height = bersih.height = video.videoHeight;
     }
     const now = performance.now();
-    // deteksi wajah dan tangan digilir, tidak di frame yang sama, supaya video tetap mulus
-    ke++;
-    const butuhTangan = app.tab === "filter" || (app.tab === "game" ? ke % 2 === 1 : ke % 4 === 1);
-    if (!tangan || butuhTangan) tangan = pengenal.recognizeForVideo(video, now);
-    if (app.tab !== "filter" && ke % 2 === 0) wajah = titikMuka.detectForVideo(video, now).faceLandmarks;
-
+    // frame disalin sebelum dideteksi, supaya gambar dan posisi aksesori berasal dari saat yang sama
     bctx.save();
     bctx.scale(-1, 1);
     bctx.drawImage(video, -layar.width, 0, layar.width, layar.height);
     bctx.restore();
+    // deteksi wajah dan tangan digilir, tidak di frame yang sama, supaya video tetap mulus
+    ke++;
+    const butuhTangan = app.tab === "filter" || (app.tab === "game" ? ke % 2 === 1 : ke % 4 === 1);
+    if (!tangan || butuhTangan) tangan = pengenal.recognizeForVideo(video, now);
+    // selama memakai aksesori, muka dibaca tiap frame supaya aksesorinya tidak tertinggal
+    if (app.tab !== "filter" && (ke % 2 === 0 || (app.tab === "booth" && pakaiAksesori()))) wajah = titikMuka.detectForVideo(video, now).faceLandmarks;
+
     frameBaru();
     ctx.drawImage(bersih, 0, 0);
     if (app.tab === "game") prosesGame(tangan, wajah[0], now);
