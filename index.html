@@ -8,25 +8,18 @@
 </head>
 <body>
 <main>
-  <header>
+  <div class="jendela">
+    <header>
     <div class="judul">
       <h1>Cikrek</h1>
-      <p>Foto pakai wajah dan gerakan tangan.</p>
     </div>
-    <div class="warna" role="group" aria-label="Warna latar">
-      <button data-warna="pink" aria-label="Latar pink" title="Pink"></button>
-      <button data-warna="putih" aria-label="Latar putih" title="Putih"></button>
-      <button data-warna="netral" aria-label="Latar netral" title="Netral"></button>
-    </div>
+    
     <nav aria-label="Mode">
       <button class="aktif" data-tab="booth">Foto</button>
       <button data-tab="filter">Lensa</button>
       <button data-tab="game">Lari</button>
     </nav>
   </header>
-
-  <div class="meja">
-    <div class="utama">
     <div class="panggung">
       <canvas id="layar" width="1280" height="720"></canvas>
       <div id="menunggu">
@@ -38,8 +31,17 @@
       <div id="hitung"></div>
       <div id="kilat"></div>
       <div id="info">Memuat…</div>
+      <div class="wadah-panel" data-untuk="booth filter">
+        <div id="panel" hidden>
+          <div id="aksesori" data-untuk="booth"></div>
+          <div id="reaksi" data-untuk="booth" role="group" aria-label="Reaksi"></div>
+          <div id="halaman" data-untuk="filter" hidden role="group" aria-label="Jenis filter">
+          <button data-halaman="warna" aria-pressed="true">Warna</button>
+          <button data-halaman="bentuk" aria-pressed="false">Bentuk</button>
+        </div>
+        </div>
+      </div>
     </div>
-
     <div class="kendali" data-untuk="booth filter">
       <div class="alat">
         <label><input type="checkbox" id="strip"> Strip 4 foto</label>
@@ -48,47 +50,47 @@
         </button>
         <button id="efek" aria-expanded="false" aria-controls="panel">Efek</button>
       </div>
-      <div id="panel" hidden>
-        <div id="aksesori" data-untuk="booth"></div>
-        <div id="reaksi" data-untuk="booth" role="group" aria-label="Reaksi"></div>
-        <div id="halaman" data-untuk="filter" hidden role="group" aria-label="Jenis filter">
-          <button data-halaman="warna" aria-pressed="true">Warna</button>
-          <button data-halaman="bentuk" aria-pressed="false">Bentuk</button>
-        </div>
-      </div>
     </div>
+  </div>
 
-    <div class="pemandu">
-      <button class="chubby" type="button" aria-label="Minta petunjuk dari Chubby"></button>
-      <p id="ucapan" aria-live="polite">Hai! Tunggu sebentar, aku siapin kameranya.</p>
-    </div>
-    </div>
+  <div class="pemandu">
+    <p id="ucapan" aria-live="polite">Hai! Tunggu sebentar, aku siapin kameranya.</p>
+    <button class="chubby" type="button" aria-label="Chubby, bisa diklik atau ditarik"></button>
+  </div>
 
-    <aside class="samping">
-      <dl data-untuk="booth">
+  <div class="bawah">
+    <section id="galeri" hidden>
+    <h2>Hasil fotomu</h2>
+    <p>Klik foto untuk menyimpan. Yang belum disimpan hilang kalau halaman dimuat ulang.</p>
+    <div id="hasil"></div>
+  </section>
+    <div class="kaki">
+      <details>
+        <summary>Cara pakai</summary>
+        <dl data-untuk="booth">
         <dt>Jepret</dt><dd>Tombol, spasi, atau tahan telapak terbuka</dd>
         <dt>Reaksi</dt><dd>Bentuk hati dengan dua tangan, jempol, peace (balon). Dua tangan: dua jempol (kembang api), dua jempol bawah (hujan), dua peace (confetti), dua 🤟 (laser)</dd>
         <dt>Ramean</dt><dd>Sampai tiga muka sekaligus</dd>
       </dl>
-      <dl data-untuk="filter" hidden>
+        <dl data-untuk="filter" hidden>
         <dt>Buat kotak</dt><dd>Bentangkan jempol dan telunjuk, satu atau dua tangan</dd>
         <dt>Kunci</dt><dd>Diam 1,5 detik atau tombol K, lalu turunkan tangan</dd>
         <dt>Ganti filter</dt><dd>Tahan dua jari, spasi, klik petak, atau tunjuk petak</dd>
         <dt>Hapus</dt><dd>Tahan telapak terbuka atau Backspace</dd>
         <dt>Jepret</dt><dd>Tombol atau Enter</dd>
       </dl>
-      <dl data-untuk="game" hidden>
+        <dl data-untuk="game" hidden>
         <dt>Lompat</dt><dd>Angkat hidung, cubit, spasi, atau klik</dd>
         <dt>Level</dt><dd>Naik tiap 10 detik</dd>
       </dl>
-    </aside>
+      </details>
+      <div class="warna" role="group" aria-label="Warna latar">
+      <button data-warna="pink" aria-label="Latar pink" title="Pink"></button>
+      <button data-warna="putih" aria-label="Latar putih" title="Putih"></button>
+      <button data-warna="netral" aria-label="Latar netral" title="Netral"></button>
+    </div>
+    </div>
   </div>
-
-  <section id="galeri" hidden>
-    <h2>Hasil fotomu</h2>
-    <p>Klik foto untuk menyimpan. Yang belum disimpan hilang kalau halaman dimuat ulang.</p>
-    <div id="hasil"></div>
-  </section>
 </main>
 <video id="video" autoplay playsinline muted aria-hidden="true"></video>
 <script>
