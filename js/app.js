@@ -5,6 +5,7 @@ import { prosesGame } from "./game.js";
 import { prosesBooth } from "./booth.js";
 import { jepret } from "./jepret.js";
 import "./pemandu.js";
+import { frameBaru } from "./efek.js";
 import { REAKSI, picu, cekReaksi, gambarReaksi } from "./reaksi.js";
 
 const PAKET = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
@@ -119,7 +120,7 @@ async function mulai() {
   const pengenal = await buatModel(GestureRecognizer, vision, dataTangan, { numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6 });
   const titikMuka = await buatModel(FaceLandmarker, vision, dataMuka, { numFaces: 3 });
 
-  let terakhir = -1, ke = 0, tangan = null, errorBeruntun = 0;
+  let terakhir = -1, ke = 0, tangan = null, wajah = [], errorBeruntun = 0;
   function satuFrame() {
     if (video.currentTime === terakhir || !video.videoWidth) return;
     terakhir = video.currentTime;
@@ -129,19 +130,22 @@ async function mulai() {
       layar.height = bersih.height = video.videoHeight;
     }
     const now = performance.now();
-    // deteksi tangan cukup sesekali di mode yang tidak bergantung padanya (lebih ringan)
-    const jeda = app.tab === "filter" ? 1 : app.tab === "game" ? 2 : 3;
-    if (!tangan || ke++ % jeda === 0) tangan = pengenal.recognizeForVideo(video, now);
+    // deteksi wajah dan tangan digilir, tidak di frame yang sama, supaya video tetap mulus
+    ke++;
+    const butuhTangan = app.tab === "filter" || (app.tab === "game" ? ke % 2 === 1 : ke % 4 === 1);
+    if (!tangan || butuhTangan) tangan = pengenal.recognizeForVideo(video, now);
+    if (app.tab !== "filter" && ke % 2 === 0) wajah = titikMuka.detectForVideo(video, now).faceLandmarks;
 
     bctx.save();
     bctx.scale(-1, 1);
     bctx.drawImage(video, -layar.width, 0, layar.width, layar.height);
     bctx.restore();
+    frameBaru();
     ctx.drawImage(bersih, 0, 0);
-    if (app.tab === "game") prosesGame(tangan, titikMuka.detectForVideo(video, now).faceLandmarks[0], now);
+    if (app.tab === "game") prosesGame(tangan, wajah[0], now);
     else if (app.tab === "filter") prosesBingkai(tangan, now);
     else {
-      prosesBooth(titikMuka.detectForVideo(video, now).faceLandmarks, now);
+      prosesBooth(wajah, now);
       cekReaksi(tangan, now);
       cekTelapak(tangan, now);
       gambarReaksi(now);

@@ -1,9 +1,9 @@
 // Mode Lensa: bingkai tangan, kunci kotak, pilih filter
 import { layar, ctx, info, jarak, app, buatPenghalus } from "./kanvas.js";
-import { FILTER, MODE, URUTAN, gambarKotak } from "./filter.js";
+import { URUTAN, GRID_WARNA, GRID_BENTUK, PUTARAN, namaMode, gambarKotak } from "./filter.js";
 
 const saring = buatPenghalus();
-let mode = 0;
+let mode = GRID_WARNA, dari = GRID_WARNA; // dari = grid terakhir, tempat kembali
 let kotak = null;          // posisi bingkai (dihaluskan)
 let peaceSejak = 0, sudahGanti = false;
 let jumlahTangan = 0, duaTerakhir = 0, adaTerakhir = 0;
@@ -36,13 +36,14 @@ function petakDi(px, py) {
   for (let i = semua.length - 1; i >= 0; i--) {
     const k = semua[i];
     if (k.w <= 40 || k.h <= 40 || px < k.x || py < k.y || px >= k.x + k.w || py >= k.y + k.h) continue;
-    return { k, i: URUTAN[Math.floor((px - k.x) / k.w * 3) + 3 * Math.floor((py - k.y) / k.h * 3)] };
+    return { k, i: Math.floor((px - k.x) / k.w * 3) + 3 * Math.floor((py - k.y) / k.h * 3) };
   }
 }
 function pencet({ k, i }) {
   const aktif = k === kotak;
   const sekarang = aktif ? mode : k.mode;
-  const baru = sekarang !== 0 ? 0 : i || FILTER.length; // petak 0 = Asli
+  if (sekarang < 0) dari = sekarang;
+  const baru = sekarang < 0 ? URUTAN[sekarang][i] : dari;
   if (aktif) mode = baru; else k.mode = baru;
 }
 layar.addEventListener("pointerdown", e => {
@@ -53,7 +54,16 @@ layar.addEventListener("pointerdown", e => {
 });
 let tunjukKunci = "", tunjukSejak = 0, sudahPencet = false;
 
-const gantiMode = () => mode = (mode + 1) % MODE.length;
+const gantiMode = () => mode = PUTARAN[(PUTARAN.indexOf(mode) + 1) % PUTARAN.length];
+
+// tombol pilihan halaman: warna atau bentuk
+const tombolHalaman = [...document.querySelectorAll("[data-halaman]")];
+for (const t of tombolHalaman) t.addEventListener("click", () => {
+  t.blur();
+  mode = dari = t.dataset.halaman === "bentuk" ? GRID_BENTUK : GRID_WARNA;
+  for (const k of daftar) k.mode = mode;
+  for (const x of tombolHalaman) x.setAttribute("aria-pressed", x === t);
+});
 addEventListener("keydown", e => { if (e.code === "Space" && app.tab === "filter") { e.preventDefault(); gantiMode(); } });
 
 
@@ -122,7 +132,7 @@ export function prosesBingkai(hasil, now) {
   if (kotak && kotak.w > 40 && kotak.h > 40) gambarKotak(kotak, mode);
 
   if (kursor) {
-    const id = daftar.indexOf(kursor.k) + ":" + (kursor.k.mode === 0 ? kursor.i : "penuh");
+    const id = daftar.indexOf(kursor.k) + ":" + (kursor.k.mode < 0 ? kursor.i : "penuh");
     if (id !== tunjukKunci) { tunjukKunci = id; tunjukSejak = now; sudahPencet = false; }
     const maju = Math.min(1, (now - tunjukSejak) / 800);
     ctx.strokeStyle = "#E5321F";
@@ -134,7 +144,7 @@ export function prosesBingkai(hasil, now) {
       pencet(kursor);
       sudahPencet = true;
       // setelah berubah, angkat jari dulu sebelum bisa mencet lagi
-      tunjukKunci = daftar.indexOf(kursor.k) + ":" + (kursor.k.mode === 0 ? kursor.i : "penuh");
+      tunjukKunci = daftar.indexOf(kursor.k) + ":" + (kursor.k.mode < 0 ? kursor.i : "penuh");
     }
   } else tunjukKunci = "";
 
@@ -143,6 +153,6 @@ export function prosesBingkai(hasil, now) {
 
   const hitung = patokan && now - diamSejak > 400 ? " · tahan, mengunci…" : "";
   const jumlah = daftar.length ? " · " + daftar.length + " kotak terkunci" : "";
-  const status = tunggu ? "Terkunci. Turunkan tangan dulu" : "Filter: " + MODE[mode] + hitung;
+  const status = tunggu ? "Terkunci. Turunkan tangan dulu" : "Filter: " + namaMode(mode) + hitung;
   info.textContent = (hasil.landmarks.length ? status : "Tanganmu belum kelihatan") + jumlah;
 }

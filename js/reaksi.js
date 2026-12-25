@@ -10,8 +10,17 @@ let aktif = []; // { nama, mulai }
 const acak = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
 /* ---------- bentuk dasar (ukuran r, berpusat di x,y) ---------- */
-function hati(c, x, y, r, warna) {
-  c.fillStyle = warna;
+// gradasi supaya bendanya terlihat bulat dan mengkilap
+function kilap(c, x, y, r, warna) {
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.05, x, y, r * 1.25);
+  g.addColorStop(0, "#fff");
+  g.addColorStop(0.3, warna);
+  g.addColorStop(1, warna);
+  return g;
+}
+
+function hati(c, x, y, r, warna, mengkilap) {
+  c.fillStyle = mengkilap ? kilap(c, x, y, r, warna) : warna;
   c.beginPath();
   c.moveTo(x, y + r * 0.9);
   c.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.75, y - r * 1.15, x, y - r * 0.4);
@@ -39,7 +48,7 @@ function balon(c, x, y, r, warna) {
   c.moveTo(x, y + r);
   c.quadraticCurveTo(x - r * 0.5, y + r * 1.7, x + r * 0.1, y + r * 2.5);
   c.stroke();
-  c.fillStyle = warna;
+  c.fillStyle = r > 20 ? kilap(c, x, y, r, warna) : warna;
   c.beginPath();
   c.ellipse(x, y, r * 0.82, r, 0, 0, TAU);
   c.fill();
@@ -92,7 +101,7 @@ const EFEK = {
     for (let i = 0; i < 26; i++) {
       const u = t * 1.5 - acak(i) * 0.5;
       if (u < 0 || u > 1) continue;
-      hati(ctx, W * acak(i + 1) + Math.sin(u * 9 + i) * H * 0.03, H * (1.1 - u * 1.3), H * (0.025 + acak(i + 2) * 0.05), i % 3 ? "#E5321F" : "#FF9EBF");
+      hati(ctx, W * acak(i + 1) + Math.sin(u * 9 + i) * H * 0.03, H * (1.1 - u * 1.3), H * (0.025 + acak(i + 2) * 0.05), i % 3 ? "#E5321F" : "#ff6f9f", true);
     }
   },
   jempol: (t, W, H) => cap(t, W, H, false),
@@ -152,9 +161,10 @@ const EFEK = {
     for (let i = 0; i < 9; i++) {
       const u = (t - i * 0.08) / 0.32;
       if (u < 0 || u > 1) continue;
-      ctx.globalAlpha = 1 - u * u;
+      ctx.save();
+      ctx.globalAlpha *= 1 - u * u;
       pecahan(ctx, W * (0.1 + acak(i) * 0.8), H * (0.1 + acak(i + 7) * 0.45), H * 0.22 * Math.sqrt(u), WARNA[i % WARNA.length], 22, 0.55);
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
   }
 };
@@ -163,10 +173,15 @@ const EFEK = {
 function cap(t, W, H, bawah) {
   const skala = Math.min(1, t * 6) * (1 + Math.sin(Math.min(1, t * 3) * Math.PI) * 0.25);
   const x = W * 0.78, y = H * (bawah ? 0.3 + t * 0.08 : 0.34 - t * 0.08), r = H * 0.14 * skala;
-  ctx.fillStyle = "#FFF7E3";
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.35)";
+  ctx.shadowBlur = r * 0.4;
+  ctx.shadowOffsetY = r * 0.15;
+  ctx.fillStyle = kilap(ctx, x, y, r * 1.35, "#FFF1D0");
   ctx.beginPath();
   ctx.arc(x, y, r * 1.35, 0, TAU);
   ctx.fill();
+  ctx.restore();
   jempol(ctx, x, y, r * 0.85, bawah ? "#5b4f6e" : "#E5321F", bawah);
 }
 
@@ -189,8 +204,10 @@ export function picu(nama) {
 export function gambarReaksi(now) {
   aktif = aktif.filter(a => now - a.mulai < LAMA);
   for (const { nama, mulai } of aktif) {
+    const t = Math.max(0, now - mulai) / LAMA;
     ctx.save();
-    EFEK[nama](Math.max(0, now - mulai) / LAMA, layar.width, layar.height);
+    ctx.globalAlpha = Math.min(1, t * 9 + 0.05, (1 - t) * 5); // muncul dan hilang perlahan
+    EFEK[nama](t, layar.width, layar.height);
     ctx.restore();
   }
 }

@@ -105,6 +105,10 @@ dd { margin: 0; }
 #reaksi button:hover { transform: translateY(-2px); }
 #reaksi canvas { width: 28px; height: 28px; }
 
+#halaman { display: flex; gap: 8px; }
+#halaman button { padding: 6px 18px; border: 2.5px solid var(--tinta); border-radius: 10px; font-weight: 700; }
+#halaman button[aria-pressed="true"] { background: var(--tinta); color: var(--pink); }
+
 /* Chubby pemandu */
 .pemandu { display: flex; align-items: center; gap: 16px; margin: 0 7px; }
 .chubby { flex: none; width: 96px; padding: 0; }
