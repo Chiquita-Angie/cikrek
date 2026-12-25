@@ -31,7 +31,7 @@ function pikirkan() {
   else if (app.motret) teks = "Siap-siap… senyum!";
   else if (now < senangSampai) teks = "Cakep! Klik fotonya di bawah buat simpan.";
 
-  const nyeletuk = now < celetukSampai;
+  const nyeletuk = now < celetukSampai && !app.motret && now >= senangSampai; // soal foto selalu didahulukan
   if (nyeletuk) teks = celetuk;
   if (ucapan.textContent !== teks) {
     ucapan.textContent = teks;

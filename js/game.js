@@ -101,10 +101,10 @@ function lingkaran(x, atas, r, warna) {
 }
 
 function tulis(teks, x, atas, ukuran, rata = "center") {
-  ctx.font = `700 ${ukuran}px -apple-system, system-ui, sans-serif`;
+  ctx.font = `800 ${ukuran}px "Bricolage Grotesque", system-ui, sans-serif`;
   ctx.textAlign = rata;
   ctx.lineWidth = ukuran / 6;
-  ctx.strokeStyle = "#1d1d1f";
+  ctx.strokeStyle = "#2b2040";
   ctx.strokeText(teks, x, atas);
   ctx.fillStyle = "#ffffff";
   ctx.fillText(teks, x, atas);
@@ -112,7 +112,7 @@ function tulis(teks, x, atas, ukuran, rata = "center") {
 
 function gambar() {
   const W = layar.width, H = layar.height, S = satuan(), tanah = H * 0.86;
-  ctx.fillStyle = "rgba(10, 10, 14, .45)";
+  ctx.fillStyle = "rgba(43, 32, 64, .5)";
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#FF9EBF";
   ctx.fillRect(0, tanah, W, H * 0.014);

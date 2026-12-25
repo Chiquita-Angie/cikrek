@@ -17,7 +17,7 @@ export const PUTARAN = [GRID_WARNA, 1, 2, 3, 4, 5, 6, 7, 8, GRID_BENTUK, 9, 10, 
 function namaPetak(teks, x, y, w, h) {
   const ukuran = Math.min(h * 0.14, w * 0.11, layar.height * 0.032);
   if (app.motret || ukuran < 9) return;
-  ctx.font = `700 ${ukuran}px system-ui, sans-serif`;
+  ctx.font = `700 ${ukuran}px "Bricolage Grotesque", system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.lineWidth = ukuran / 4;
   ctx.lineJoin = "round";

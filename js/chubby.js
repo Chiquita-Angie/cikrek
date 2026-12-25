@@ -18,6 +18,7 @@ let bagian = null, hati = [];
 let mode = "diam", t = 0;
 let x = 0, y = 0, vx = 0, vy = 0, sudut = 0, putaran = 0; // posisi (px) dan kemiringan (derajat)
 let pegang = null, baruDitarik = false, jejak = [];
+let lemparKencang = false; // diingat sampai mendarat, karena putaran melemah tiap memantul
 let aksi = "", aksiSampai = 0, aksiBerikut = 2, pusingSampai = 0;
 let elus = 0, elusSampai = 0, elusArah = 0, hatiBerikut = 0, kedip = 2, lirik = [0, 0];
 let sentuhTerakhir = performance.now();
@@ -100,8 +101,8 @@ function perbarui(dt) {
       J.head.d += vy * 0.12;
       if (vy > 650) { vy *= -0.42; vx *= 0.62; putaran *= 0.5; }
       else {
-        const keras = Math.abs(putaran) > 200 || Math.abs(((sudut + 540) % 360) - 180) > 50;
-        vx = vy = 0;
+        const keras = lemparKencang || Math.abs(putaran) > 200 || Math.abs(((sudut + 540) % 360) - 180) > 50;
+        vx = vy = 0; lemparKencang = false;
         if (keras) { mode = "pusing"; pusingSampai = t + 2; bilang(pilih(["Aduh… pusing.", "Pelan-pelan dong!", "Kepalaku muter."])); }
         else mode = Math.abs(x) > 2 ? "jalan" : "diam";
       }
@@ -255,6 +256,7 @@ function lepas(e) {
   vx = lempar ? jepit((b[1] - d[1]) / (b[0] - d[0]) * 1000, -1600, 1600) : 0;
   vy = lempar ? jepit((b[2] - d[2]) / (b[0] - d[0]) * 1000, -1800, 1200) : 0;
   putaran += vx * 0.25;
+  lemparKencang = Math.hypot(vx, vy) > 900;
   y = Math.min(y, -1);
   mode = "terbang";
   if (Math.hypot(vx, vy) > 700) bilang("Waaaa!");

@@ -42,11 +42,10 @@ for (const r of REAKSI) {
   tombol.title = r.nama;
   tombol.setAttribute("aria-label", "Efek " + r.nama);
   const ikon = document.createElement("canvas");
-  ikon.width = ikon.height = 48;
+  ikon.width = ikon.height = 96;
   const c = ikon.getContext("2d");
-  c.translate(24, 24);
-  c.fillStyle = "#231A33";
-  r.ikon(c, 18);
+  c.translate(48, 48);
+  r.ikon(c, 36);
   tombol.append(ikon);
   tombol.addEventListener("click", () => { tombol.blur(); picu(r.id); });
   barisReaksi.append(tombol);
@@ -120,6 +119,14 @@ async function mulai() {
   const pengenal = await buatModel(GestureRecognizer, vision, dataTangan, { numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6 });
   const titikMuka = await buatModel(FaceLandmarker, vision, dataMuka, { numFaces: 3 });
   await siapkanPemisah(ImageSegmenter, vision);
+
+  // pemanasan selagi layar tunggu masih tampil: panggilan pertama tiap model lambat
+  judul.textContent = "Sebentar lagi…";
+  await new Promise(r => setTimeout(r, 50));
+  bersih.width = video.videoWidth || 1280;
+  bersih.height = video.videoHeight || 720;
+  for (const panaskan of [() => titikMuka.detectForVideo(video, performance.now()), () => potongOrang(video, performance.now())])
+    try { panaskan(); } catch (e) { console.warn("Pemanasan dilewati", e); }
 
   let terakhir = -1, ke = 0, tangan = null, wajah = [], errorBeruntun = 0;
   function satuFrame() {

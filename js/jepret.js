@@ -23,14 +23,31 @@ function susunStrip(foto) {
   c.width = w + tepi * 2;
   c.height = tepi + foto.length * (h + tepi) + 80;
   const x = c.getContext("2d");
-  x.fillStyle = "#fbfaf7";
+  const gaya = getComputedStyle(document.documentElement);
+  x.fillStyle = gaya.getPropertyValue("--dinding").trim();
   x.fillRect(0, 0, c.width, c.height);
-  foto.forEach((f, i) => x.drawImage(f, tepi, tepi + i * (h + tepi), w, h));
-  x.fillStyle = "#1c1a17";
-  x.font = "600 30px system-ui, sans-serif";
-  x.fillText("cikrek", tepi, c.height - 44);
+  x.fillStyle = gaya.getPropertyValue("--lantai").trim();
+  x.fillRect(0, c.height - 116, c.width, 116);
+  foto.forEach((f, i) => {
+    x.save();
+    x.beginPath();
+    if (x.roundRect) x.roundRect(tepi, tepi + i * (h + tepi), w, h, 22); else x.rect(tepi, tepi + i * (h + tepi), w, h);
+    x.clip();
+    x.drawImage(f, tepi, tepi + i * (h + tepi), w, h);
+    x.restore();
+  });
+  x.fillStyle = "#2b2040";
+  x.font = '800 46px "Bricolage Grotesque", system-ui, sans-serif';
+  x.fillText("cikrek", tepi, c.height - 32);
+  x.font = '600 26px "Bricolage Grotesque", system-ui, sans-serif';
   x.textAlign = "right";
-  x.fillText(new Date().toLocaleDateString("id-ID"), c.width - tepi, c.height - 44);
+  x.fillText(new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), c.width - tepi, c.height - 34);
+  // pita kecil di tengah bawah
+  x.translate(c.width / 2, c.height - 44);
+  x.fillStyle = "#d92b1a";
+  x.fill(new Path2D("M0 0C-7-21-35-27-38-7-41 15-15 21 0 0ZM0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"));
+  x.fillStyle = "#2b2040";
+  x.beginPath(); x.arc(0, 0, 9, 0, 2 * Math.PI); x.fill();
   return c;
 }
 

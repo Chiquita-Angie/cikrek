@@ -7,14 +7,42 @@ let posisi = []; // posisi tiap muka
 const penghalus = [];
 const BETA = { x: 0.01, y: 0.01, unit: 0.01, sudut: 3, hidung: 1, kumis: 1, dahi: 1 };
 
+// gambar kecil: muka memakai aksesorinya
+function contoh(a) {
+  const k = document.createElement("canvas");
+  k.width = k.height = 120;
+  const c = k.getContext("2d");
+  c.translate(60, 66);
+  c.scale(32, 32);
+  const lonjong = (x, y, rx, ry, w) => { c.fillStyle = w; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI); c.fill(); };
+  // rambut seperti Chubby: belakang, muka, lalu poni belah tengah
+  lonjong(0, 0.02, 1.52, 1.5, "#2b2040");
+  c.fillStyle = "#2b2040"; c.fillRect(-1.52, 0, 3.04, 1.25);
+  lonjong(0, 0.3, 1.16, 1.14, "#ffd9c5");
+  for (const s of [-1, 1]) {
+    c.fillStyle = "#2b2040";
+    c.beginPath(); c.moveTo(0, -0.95); c.quadraticCurveTo(s * 0.45, -0.35, s * 1.2, -0.05); c.lineTo(s * 1.2, -1); c.fill();
+  }
+  for (const s of [-1, 1]) { lonjong(s * 0.52, 0.03, 0.1, 0.13, "#2b2040"); lonjong(s * 0.8, 0.5, 0.2, 0.13, "#ffb3b3"); }
+  c.strokeStyle = "#2b2040"; c.lineWidth = 0.08; c.lineCap = "round";
+  c.beginPath(); c.arc(0, 0.66, 0.2, 0.3, Math.PI - 0.3); c.stroke();
+  c.save();
+  a.gambar?.(c, { hidung: 0.38, kumis: 0.6, dahi: -0.95 });
+  c.restore();
+  return k;
+}
+
 const daftar = document.getElementById("aksesori");
 AKSESORI.forEach((a, i) => {
   const tombol = document.createElement("button");
-  tombol.textContent = a.nama;
+  tombol.title = a.nama;
+  tombol.setAttribute("aria-label", a.nama);
+  tombol.append(contoh(a));
   tombol.setAttribute("aria-pressed", i === pilihan);
   tombol.addEventListener("click", () => {
     pilihan = i;
     tombol.blur();
+    if (i) dispatchEvent(new CustomEvent("chubby-bilang", { detail: a.nama + "? Cocok!" }));
     [...daftar.children].forEach((t, n) => t.setAttribute("aria-pressed", n === i));
   });
   daftar.append(tombol);

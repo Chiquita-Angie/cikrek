@@ -4,58 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cikrek</title>
+<meta name="theme-color" content="#f8c9d8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-42 -42 84 84'%3E%3Cpath fill='%23ff8fb5' d='M0 0C-7-21-35-27-38-7-41 15-15 21 0 0ZM0 0C7-21 35-27 38-7 41 15 15 21 0 0Z'/%3E%3Ccircle r='10' fill='%23d92b1a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <div class="jendela">
-    <header>
-    <div class="judul">
-      <h1>Cikrek</h1>
-    </div>
-    
+  <header>
+    <h1 aria-label="Cikrek"><span aria-hidden="true">c<span class="i">ı<svg class="pita pita-i" viewBox="-42 -28 84 50" aria-hidden="true"><g class="kiri"><path class="kain" d="M0 0C-7-21-35-27-38-7-41 15-15 21 0 0Z"/><path class="lipat" d="M-7-3Q-17-10-27-8M-7 2Q-17 6-26 4"/></g><g class="kanan"><path class="kain" d="M0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"/><path class="lipat" d="M7-3Q17-10 27-8M7 2Q17 6 26 4"/></g><circle class="simpul" r="9"/></svg></span>krek</span></h1>
     <nav aria-label="Mode">
       <button class="aktif" data-tab="booth">Foto</button>
       <button data-tab="filter">Lensa</button>
       <button data-tab="game">Lari</button>
     </nav>
+    <div class="warna" role="group" aria-label="Warna latar">
+      <button data-warna="pink" aria-label="Latar pink" title="Pink"></button>
+      <button data-warna="putih" aria-label="Latar putih" title="Putih"></button>
+      <button data-warna="netral" aria-label="Latar netral" title="Netral"></button>
+    </div>
   </header>
-    <div class="panggung">
-      <canvas id="layar" width="1280" height="720"></canvas>
-      <div id="menunggu">
-        <span class="lensa" aria-hidden="true"></span>
-        <strong>Menyalakan kamera</strong>
-        <span class="catatan">Klik Izinkan kalau browser meminta akses kamera.</span>
-        <button id="ulang" type="button" hidden>Coba lagi</button>
-      </div>
-      <div id="hitung"></div>
-      <div id="kilat"></div>
-      <div id="info">Memuat…</div>
-      <div class="wadah-panel" data-untuk="booth filter">
-        <div id="panel" hidden>
-          <div id="aksesori" data-untuk="booth"></div>
-          <div id="reaksi" data-untuk="booth" role="group" aria-label="Reaksi"></div>
-          <div id="halaman" data-untuk="filter" hidden role="group" aria-label="Jenis filter">
+
+  <div class="studio">
+    <aside class="rak" data-untuk="booth filter">
+      <section data-untuk="booth">
+        <h2>Aksesori</h2>
+        <div id="aksesori"></div>
+      </section>
+      <section data-untuk="booth">
+        <h2>Reaksi</h2>
+        <div id="reaksi"></div>
+      </section>
+      <section data-untuk="filter" hidden>
+        <h2>Isi lensa</h2>
+        <div id="halaman">
           <button data-halaman="warna" aria-pressed="true">Warna</button>
           <button data-halaman="bentuk" aria-pressed="false">Bentuk</button>
         </div>
-        </div>
-      </div>
-    </div>
-    <div class="kendali" data-untuk="booth filter">
-      <div class="alat">
-        <label><input type="checkbox" id="strip"> Strip 4 foto</label>
-        <button id="jepret" aria-label="Jepret" title="Jepret" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.6 6H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.6L15 4zm3 5a4.2 4.2 0 1 1 0 8.4A4.2 4.2 0 0 1 12 9m0 1.9a2.3 2.3 0 1 0 0 4.600 2.3 2.3 0 0 0 0-4.600"/></svg>
-        </button>
-        <button id="efek" aria-expanded="false" aria-controls="panel">Efek</button>
-      </div>
-    </div>
-  </div>
+      </section>
+    </aside>
 
-  <div class="pemandu">
+    <div class="kamera">
+      <div class="panggung">
+        <canvas id="layar" width="1280" height="720"></canvas>
+        <div id="menunggu">
+          <svg class="pita pita-tunggu" viewBox="-42 -28 84 50" aria-hidden="true"><g class="kiri"><path class="kain" d="M0 0C-7-21-35-27-38-7-41 15-15 21 0 0Z"/><path class="lipat" d="M-7-3Q-17-10-27-8M-7 2Q-17 6-26 4"/></g><g class="kanan"><path class="kain" d="M0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"/><path class="lipat" d="M7-3Q17-10 27-8M7 2Q17 6 26 4"/></g><circle class="simpul" r="9"/></svg>
+          <strong>Menyalakan kamera</strong>
+          <span class="catatan">Klik Izinkan kalau browser meminta akses kamera.</span>
+          <button id="ulang" type="button" hidden>Coba lagi</button>
+        </div>
+        <div id="hitung"></div>
+        <div id="kilat"></div>
+        <div id="info">Memuat…</div>
+      </div>
+      <div class="kendali" data-untuk="booth filter">
+        <label><input type="checkbox" id="strip"> Strip 4 foto</label>
+        <button id="jepret" aria-label="Jepret" disabled><svg class="pita" viewBox="-42 -28 84 50" aria-hidden="true"><g class="kiri"><path class="kain" d="M0 0C-7-21-35-27-38-7-41 15-15 21 0 0Z"/><path class="lipat" d="M-7-3Q-17-10-27-8M-7 2Q-17 6-26 4"/></g><g class="kanan"><path class="kain" d="M0 0C7-21 35-27 38-7 41 15 15 21 0 0Z"/><path class="lipat" d="M7-3Q17-10 27-8M7 2Q17 6 26 4"/></g><circle class="simpul" r="9"/></svg><span aria-hidden="true">Jepret</span></button>
+      </div>
+    </div>
+
+    <div class="pemandu">
     <p id="ucapan" aria-live="polite">Hai! Tunggu sebentar, aku siapin kameranya.</p>
     <button class="chubby" type="button" aria-label="Chubby, bisa diklik atau ditarik"></button>
+  </div>
   </div>
 
   <div class="bawah">
@@ -64,32 +74,30 @@
     <p>Klik foto untuk menyimpan. Yang belum disimpan hilang kalau halaman dimuat ulang.</p>
     <div id="hasil"></div>
   </section>
-    <div class="kaki">
-      <details>
-        <summary>Cara pakai</summary>
-        <dl data-untuk="booth">
-        <dt>Jepret</dt><dd>Tombol, spasi, atau tahan telapak terbuka</dd>
-        <dt>Reaksi</dt><dd>Bentuk hati dengan dua tangan, jempol, peace (balon). Dua tangan: dua jempol (kembang api), dua jempol bawah (hujan), dua peace (confetti), dua 🤟 (laser)</dd>
-        <dt>Ramean</dt><dd>Sampai tiga muka sekaligus</dd>
+    <details>
+      <summary>Cara pakai</summary>
+      <dl data-untuk="booth">
+        <dt>Jepret</dt><dd>Klik pita, spasi, atau tahan telapak terbuka</dd>
+        <dt>Hati</dt><dd>Satukan dua tangan jadi bentuk hati</dd>
+        <dt>Jempol</dt><dd>Satu jempol ke atas atau ke bawah</dd>
+        <dt>Balon</dt><dd>Satu peace</dd>
+        <dt>Confetti</dt><dd>Dua peace</dd>
+        <dt>Kembang api</dt><dd>Dua jempol ke atas</dd>
+        <dt>Hujan</dt><dd>Dua jempol ke bawah</dd>
+        <dt>Laser</dt><dd>Dua tangan 🤟</dd>
       </dl>
-        <dl data-untuk="filter" hidden>
+      <dl data-untuk="filter" hidden>
         <dt>Buat kotak</dt><dd>Bentangkan jempol dan telunjuk, satu atau dua tangan</dd>
         <dt>Kunci</dt><dd>Diam 1,5 detik atau tombol K, lalu turunkan tangan</dd>
         <dt>Ganti filter</dt><dd>Tahan dua jari, spasi, klik petak, atau tunjuk petak</dd>
         <dt>Hapus</dt><dd>Tahan telapak terbuka atau Backspace</dd>
         <dt>Jepret</dt><dd>Tombol atau Enter</dd>
       </dl>
-        <dl data-untuk="game" hidden>
+      <dl data-untuk="game" hidden>
         <dt>Lompat</dt><dd>Angkat hidung, cubit, spasi, atau klik</dd>
         <dt>Level</dt><dd>Naik tiap 10 detik</dd>
       </dl>
-      </details>
-      <div class="warna" role="group" aria-label="Warna latar">
-      <button data-warna="pink" aria-label="Latar pink" title="Pink"></button>
-      <button data-warna="putih" aria-label="Latar putih" title="Putih"></button>
-      <button data-warna="netral" aria-label="Latar netral" title="Netral"></button>
-    </div>
-    </div>
+    </details>
   </div>
 </main>
 <video id="video" autoplay playsinline muted aria-hidden="true"></video>
@@ -100,19 +108,11 @@ if (location.protocol === "file:") addEventListener("DOMContentLoaded", () => {
 });
 </script>
 <script>
-(function(){var k="cikrek-warna",r=document.documentElement,w="putih";
+(function(){var k="cikrek-latar",r=document.documentElement,w="pink";
 try{w=localStorage.getItem(k)||w}catch(e){}
 function pasang(x){r.dataset.warna=x;document.querySelectorAll(".warna button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.warna===x)});try{localStorage.setItem(k,x)}catch(e){}}
 pasang(w);
 document.querySelector(".warna").addEventListener("click",function(e){var b=e.target.closest("button");if(b)pasang(b.dataset.warna)});})();
-</script>
-<script>
-document.getElementById("efek").addEventListener("click", function () {
-  var panel = document.getElementById("panel");
-  panel.hidden = !panel.hidden;
-  this.setAttribute("aria-expanded", !panel.hidden);
-  this.blur();
-});
 </script>
 <script type="module" src="js/app.js"></script>
 </body>

@@ -302,28 +302,41 @@ function sinar(t, W, H) {
   });
 }
 
-// kepalan dan lengkung pergelangan, digambar pada bidang 24 x 24
-const KEPALAN = new Path2D("M23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z");
-const LENGKUNG = new Path2D("M4.6 9.2C1.8 10 .4 12.4.4 15s1.400 5 4.200 5.800c-1.200-1.400-1.800-3.400-1.800-5.800s.6-4.400 1.800-5.800Z");
+// tangan Chubby mengacungkan jempol: kulit, manset pink, lengan balon krem. r = setengah tinggi
+function tanganChubby(c, x, y, r, bawah) {
+  c.save();
+  c.translate(x, y);
+  c.scale(r / 11, (bawah ? -r : r) / 11);
+  c.translate(-12.5, -11.5);
+  c.lineCap = "round";
+  const garis = (warna, tebal, ...t) => { c.strokeStyle = warna; c.lineWidth = tebal; c.beginPath(); c.moveTo(t[0], t[1]); c.lineTo(t[2], t[3]); c.stroke(); };
+  c.fillStyle = "#fff1d0";
+  c.beginPath(); c.ellipse(20, 14.8, 4.6, 6.2, 0, 0, TAU); c.fill();
+  garis("#ffd2bc", 5.2, 11.2, 11, 9.6, 3.8);
+  garis("#ffd2bc", 10.6, 9.8, 14.8, 11.6, 14.8);
+  garis("#ff8fb5", 2.6, 16.8, 10.8, 16.8, 18.8);
+  for (const g of [12.4, 15, 17.6]) garis("#e9a98f", 0.75, 5.6, g, 8.8, g);
+  c.restore();
+}
 
-// gelembung kaca bening: isi video di belakangnya sedikit diperbesar, tepinya berkilau tipis
+// gelembung permen karet: tembus pandang, isi video di belakangnya sedikit diperbesar
 function gelembung(x, y, r) {
   if (r < 1) return;
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = r * 0.35; ctx.shadowOffsetY = r * 0.1;
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
-  ctx.fillStyle = "rgba(160,165,175,.22)"; ctx.fill();
+  ctx.fillStyle = "rgba(255,143,181,.3)"; ctx.fill();
   ctx.shadowColor = "transparent";
   ctx.clip();
   const sisi = r * 2 / 1.18;
   ctx.drawImage(layar, x - sisi / 2, y - sisi / 2, sisi, sisi, x - r, y - r, r * 2, r * 2);
-  isi(ctx, "rgba(150,156,168,.24)", x - r, y - r, r * 2, r * 2);
+  isi(ctx, "rgba(255,120,168,.42)", x - r, y - r, r * 2, r * 2);
   isi(ctx, pendar(ctx, x, y, r, [[0, "rgba(255,255,255,.04)"], [0.72, "rgba(255,255,255,.1)"], [1, "rgba(255,255,255,.55)"]]), x - r, y - r, r * 2, r * 2);
   ctx.restore();
 
   ctx.save();
   const tepi = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
-  tepi.addColorStop(0, "rgba(150,130,200,.95)"); tepi.addColorStop(0.5, "rgba(255,255,255,.75)"); tepi.addColorStop(1, "rgba(110,170,165,.95)");
+  tepi.addColorStop(0, "#ffd3e2"); tepi.addColorStop(0.5, "#ff8fb5"); tepi.addColorStop(1, "#e0457c");
   ctx.strokeStyle = tepi;
   ctx.lineWidth = Math.max(1, r * 0.028);
   ctx.beginPath(); ctx.arc(x, y, r * 0.985, 0, TAU); ctx.stroke();
@@ -350,15 +363,7 @@ function cap(t, W, H, asal, bawah) {
   const k = muncul(0.07);
   if (!k) return;
   gelembung(tx, ty, R * k);
-  ctx.save();
-  ctx.translate(tx, ty);
-  ctx.scale(-R * k / 17, (bawah ? -R : R) * k / 17); // ibu jari di kiri, lengkung di kanan
-  ctx.translate(-11.5, -11);
-  ctx.shadowColor = "rgba(255,255,255,.7)"; ctx.shadowBlur = R * 0.12;
-  ctx.fillStyle = "#fff";
-  ctx.fill(KEPALAN);
-  ctx.fill(LENGKUNG);
-  ctx.restore();
+  tanganChubby(ctx, tx, ty, R * k * 0.66, bawah);
 }
 
 const EFEK = {
@@ -388,20 +393,25 @@ const EFEK = {
   }
 };
 
+const taruh = (c, gbr, x, y, w) => c.drawImage(gbr, x - w / 2, y - w * gbr.height / gbr.width / 2, w, w * gbr.height / gbr.width);
 export const REAKSI = [
-  { id: "hati", nama: "Hati", ikon: (c, r) => hati(c, 0, 0, r, "currentColor") },
-  { id: "jempol", nama: "Jempol", ikon: (c, r) => jempol(c, 0, 0, r, c.fillStyle, false) },
-  { id: "jempolBawah", nama: "Jempol bawah", ikon: (c, r) => jempol(c, 0, 0, r, c.fillStyle, true) },
-  { id: "balon", nama: "Balon", ikon: (c, r) => balon(c, 0, -r * 0.4, r * 0.7, c.fillStyle) },
-  { id: "hujan", nama: "Hujan", ikon: (c, r) => { awan(c, 0, -r * 0.2, r * 0.8, c.fillStyle); for (const x of [-0.5, 0, 0.5]) c.fillRect(x * r, r * 0.5, r * 0.14, r * 0.45); } },
-  { id: "confetti", nama: "Confetti", ikon: (c, r) => corong(c, 0, 0, r * 0.9, c.fillStyle) },
-  { id: "laser", nama: "Laser", ikon: (c, r) => pecahan(c, 0, 0, r, c.fillStyle, 14, 0.12) },
-  { id: "kembangApi", nama: "Kembang api", ikon: (c, r) => { pecahan(c, -r * 0.3, -r * 0.3, r * 0.65, c.fillStyle, 8, 0.4); pecahan(c, r * 0.45, r * 0.45, r * 0.5, c.fillStyle, 8, 0.4); } }
+  { id: "hati", nama: "Hati", ikon: (c, r) => taruh(c, spriteHati().tajam, 0, 0, r * 2) },
+  { id: "jempol", nama: "Jempol", ikon: (c, r) => tanganChubby(c, 0, 0, r, false) },
+  { id: "jempolBawah", nama: "Jempol bawah", ikon: (c, r) => tanganChubby(c, 0, 0, r, true) },
+  { id: "balon", nama: "Balon", ikon: (c, r) => { taruh(c, spriteBalon(2).tajam, r * 0.42, r * 0.1, r * 1.05); taruh(c, spriteBalon(0).tajam, -r * 0.4, 0, r * 1.15); } },
+  { id: "hujan", nama: "Hujan", ikon: (c, r) => {
+    c.strokeStyle = "#3f8fe0"; c.lineWidth = r * 0.17; c.lineCap = "round"; c.beginPath();
+    for (const x of [-0.5, 0.05, 0.6]) { c.moveTo(x * r, r * 0.45); c.lineTo((x - 0.14) * r, r * 0.92); }
+    c.stroke(); awan(c, 0, -r * 0.25, r * 0.95, "#8b86b3");
+  } },
+  { id: "confetti", nama: "Confetti", ikon: (c, r) => { for (let i = 0; i < 13; i++) { c.save(); c.translate((acak(i + 3) * 2 - 1) * r, (acak(i + 40) * 2 - 1) * r); c.rotate(i); c.fillStyle = WARNA[i % WARNA.length]; c.fillRect(-r * 0.17, -r * 0.1, r * 0.34, r * 0.2); c.restore(); } } },
+  { id: "laser", nama: "Laser", ikon: (c, r) => ["#ff2d92", "#af52de", "#2d8cf0", "#22b573"].forEach((w, i) => { c.strokeStyle = w; c.lineWidth = r * 0.16; c.lineCap = "round"; c.beginPath(); c.moveTo(-r * 0.9, -r * 0.9); c.lineTo(r * (1 - i * 0.55), r * (-0.35 + i * 0.42)); c.stroke(); }) },
+  { id: "kembangApi", nama: "Kembang api", ikon: (c, r) => { pecahan(c, -r * 0.25, -r * 0.25, r * 0.75, "#d92b1a", 10, 0.4); pecahan(c, r * 0.55, r * 0.55, r * 0.45, "#f0a000", 8, 0.35); } }
 ];
 
 export function picu(nama, asal = { x: 0.5, y: 0.6 }) {
   if (aktif.some(a => a.nama === nama)) return;
-  aktif.push({ nama, asal, mulai: performance.now() });
+  aktif.push({ nama, asal, mulai: null }); // waktunya dihitung sejak gambar pertama
   globalThis.dispatchEvent?.(new CustomEvent("reaksi", { detail: nama }));
 }
 
@@ -420,6 +430,7 @@ function lapisan(mana, now) {
 
 // dipanggil setelah frame kamera digambar, sebelum aksesori. `orang` = potongan orangnya, boleh null
 export function reaksiBelakang(now, orang) {
+  for (const a of aktif) a.mulai ??= now;
   aktif = aktif.filter(a => now - a.mulai < LAMA);
   if (!butuhOrang()) return;
   lapisan("belakang", now);
